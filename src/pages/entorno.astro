@@ -257,7 +257,7 @@ import '../styles/tailwind.css';
             </details>
         </section>
 
-        <p class="text-[11px] text-slate-400 text-center">Precios y tarifas referenciales · Verifica siempre antes de pagar · Cuidado con comprobantes falsos · <a href="/privacidad.html" class="underline">Privacidad y Términos</a></p>
+        <p class="text-[11px] text-slate-500 text-center">Precios y tarifas referenciales · Verifica siempre antes de pagar · Cuidado con comprobantes falsos · <a href="/privacidad.html" class="underline">Privacidad y Términos</a></p>
     </main>
 
     <!-- Botones flotantes: volver al mapa y soporte -->
@@ -311,7 +311,7 @@ import '../styles/tailwind.css';
         <form id="form-publish" class="bg-white p-4 sm:p-5 rounded-2xl w-full max-w-md mx-3 shadow-2xl max-h-[94vh] overflow-y-auto space-y-2.5">
             <div class="flex justify-between items-center border-b border-slate-100 pb-2">
                 <h2 id="pub-title" class="text-xl font-bold text-slate-800">Publicar en el marketplace</h2>
-                <button type="button" onclick="closeModal('modal-publish')" class="text-slate-400 hover:text-red-500 font-bold text-xl" aria-label="Cerrar">✕</button>
+                <button type="button" onclick="closeModal('modal-publish')" class="text-slate-500 hover:text-red-500 font-bold text-xl" aria-label="Cerrar">✕</button>
             </div>
             <input type="hidden" id="pub-id">
             <div class="grid grid-cols-2 gap-2">
@@ -338,7 +338,7 @@ import '../styles/tailwind.css';
             <label class="flex items-center gap-2 text-sm"><input id="pub-share" type="checkbox" class="w-4 h-4"> Compartir mi número (solo lo ven usuarios registrados)</label>
             <input id="pub-phone" type="tel" maxlength="20" placeholder="Tu número celular (ej: 0991234567)" class="field hidden">
             <button type="submit" id="btn-publish" class="w-full bg-green-600 text-white py-2.5 rounded-lg font-bold hover:bg-green-700 shadow">Enviar a revisión</button>
-            <p class="text-[10px] text-slate-400 text-center">El administrador revisa cada publicación antes de mostrarla.</p>
+            <p class="text-[10px] text-slate-500 text-center">El administrador revisa cada publicación antes de mostrarla.</p>
         </form>
     </div>
 
@@ -347,7 +347,7 @@ import '../styles/tailwind.css';
         <div class="bg-white p-4 sm:p-5 rounded-2xl w-full max-w-lg mx-3 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between items-center border-b border-slate-100 pb-2 mb-3">
                 <h2 class="text-xl font-bold text-slate-800">Mis publicaciones</h2>
-                <button onclick="closeModal('modal-mine')" class="text-slate-400 hover:text-red-500 font-bold text-xl" aria-label="Cerrar">✕</button>
+                <button onclick="closeModal('modal-mine')" class="text-slate-500 hover:text-red-500 font-bold text-xl" aria-label="Cerrar">✕</button>
             </div>
             <div id="mine-list" class="space-y-2"></div>
         </div>
@@ -365,7 +365,7 @@ import '../styles/tailwind.css';
             </form>
             <button type="button" onclick="loginWithGoogle()" class="mt-2.5 w-full bg-white border border-slate-300 py-2.5 rounded-lg font-bold hover:bg-slate-50">Continuar con Google</button>
             <p class="text-center text-sm mt-3">¿No tienes cuenta? <button onclick="closeModal('modal-login'); openModal('modal-register')" class="text-green-700 font-bold hover:underline">Regístrate gratis</button></p>
-            <button onclick="closeModal('modal-login')" class="mt-1 text-sm text-slate-400 w-full hover:text-slate-600">Cancelar</button>
+            <button onclick="closeModal('modal-login')" class="mt-1 text-sm text-slate-500 w-full hover:text-slate-600">Cancelar</button>
         </div>
     </div>
 
@@ -389,8 +389,8 @@ import '../styles/tailwind.css';
                 <button type="submit" id="btn-register" class="w-full bg-green-600 text-white py-2.5 rounded-lg font-bold hover:bg-green-700">Registrarme</button>
             </form>
             <button type="button" onclick="loginWithGoogle()" class="mt-2.5 w-full bg-white border border-slate-300 py-2.5 rounded-lg font-bold hover:bg-slate-50">Registrarme con Google</button>
-            <p class="text-[11px] text-slate-400 text-center mt-1.5">Al continuar con Google aceptas la <a href="/privacidad.html" target="_blank" class="underline">Política de Privacidad</a>.</p>
-            <button onclick="closeModal('modal-register')" class="mt-1 text-sm text-slate-400 w-full hover:text-slate-600">Cancelar</button>
+            <p class="text-[11px] text-slate-500 text-center mt-1.5">Al continuar con Google aceptas la <a href="/privacidad.html" target="_blank" class="underline">Política de Privacidad</a>.</p>
+            <button onclick="closeModal('modal-register')" class="mt-1 text-sm text-slate-500 w-full hover:text-slate-600">Cancelar</button>
         </div>
     </div>
 
@@ -400,7 +400,7 @@ import '../styles/tailwind.css';
             <h2 class="text-xl font-bold text-slate-800">Un último paso</h2>
             <label class="flex items-start gap-2 text-sm text-slate-600"><input id="terms-ok" type="checkbox" required class="mt-0.5 w-4 h-4 shrink-0"><span>Acepto la <a href="/privacidad.html" target="_blank" class="text-green-700 underline">Política de Privacidad y Términos</a>.</span></label>
             <button type="submit" class="w-full bg-green-600 text-white py-2.5 rounded-lg font-bold hover:bg-green-700">Continuar</button>
-            <button type="button" onclick="logout()" class="w-full text-sm text-slate-400">Salir</button>
+            <button type="button" onclick="logout()" class="w-full text-sm text-slate-500">Salir</button>
         </form>
     </div>
 
@@ -540,7 +540,7 @@ import '../styles/tailwind.css';
                     <p class="text-[11px] leading-4 h-4 text-slate-500 truncate">${escapeHtml(l.city || '')}${l.is_company && l.company_name ? ' · ' + escapeHtml(l.company_name) : ''}</p>
                 </div>
             </button>`).join('') || (listings.length
-            ? '<p class="col-span-full text-sm text-slate-400 text-center py-8">No hay publicaciones con ese filtro.</p>'
+            ? '<p class="col-span-full text-sm text-slate-500 text-center py-8">No hay publicaciones con ese filtro.</p>'
             : '<div class="col-span-full text-center py-8"><p class="text-3xl mb-2">🛒</p><p class="text-sm text-slate-500 mb-3">Aún no hay publicaciones. ¡Sé el primero en ofrecer un producto o servicio!</p><button onclick="startPublish()" class="bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-green-700">+ Publicar</button></div>');
     }
 
@@ -832,7 +832,7 @@ import '../styles/tailwind.css';
                     <button onclick="startPublish(window._mine.find(x=>x.id===${l.id}))" class="text-blue-600 font-bold">Editar</button>
                     <button onclick="deleteListing(${l.id})" class="text-red-600 font-bold">Eliminar</button>
                 </div>
-            </div>`).join('') || '<p class="text-sm text-slate-400 text-center py-6">Aún no has publicado nada.</p>';
+            </div>`).join('') || '<p class="text-sm text-slate-500 text-center py-6">Aún no has publicado nada.</p>';
         openModal('modal-mine');
     }
 
@@ -941,7 +941,7 @@ import '../styles/tailwind.css';
             <svg viewBox="0 0 ${W} ${H}" class="w-full h-24" preserveAspectRatio="none" role="img" aria-label="Perfil de altura y batería">
                 <path d="${area}" fill="#cbd5e1" /><path d="${line}" fill="none" stroke="#16a34a" stroke-width="2.5" vector-effect="non-scaling-stroke" />
             </svg>
-            <div class="flex justify-between text-[10px] text-slate-400"><span>Origen · ${Math.round(battAt[0])}%</span><span>Destino · ${Math.round(battAt[battAt.length - 1])}%</span></div></div>`;
+            <div class="flex justify-between text-[10px] text-slate-500"><span>Origen · ${Math.round(battAt[0])}%</span><span>Destino · ${Math.round(battAt[battAt.length - 1])}%</span></div></div>`;
     }
 
     async function planTrip() {
@@ -1037,7 +1037,7 @@ import '../styles/tailwind.css';
                     <div class="bg-slate-50 rounded-xl p-2"><p class="lbl">Tiempo</p><p class="text-lg font-bold">${Math.floor(hours)}h ${Math.round(hours % 1 * 60)}m</p></div>
                     <div class="bg-slate-50 rounded-xl p-2"><p class="lbl">Batería al llegar</p><p class="text-lg font-bold ${arrive < 0 ? 'text-red-600' : arrive < 20 ? 'text-amber-600' : 'text-green-700'}">${Math.round(arrive)}%</p></div>
                 </div>
-                <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-1">${verdict}${stopHTML}<p class="text-[11px] text-slate-400">${elev ? `Desnivel del camino: ⬆️ sube ${Math.round(up).toLocaleString('es-EC')} m · ⬇️ baja ${Math.round(down).toLocaleString('es-EC')} m (de ${Math.round(elev[0])} a ${Math.round(elev[elev.length - 1])} m s.n.m.). ` : 'No se pudo obtener la altura del camino; cálculo en plano. '}Autonomía efectiva en esta ruta: ~${Math.round(eff)} km.</p></div>
+                <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-1">${verdict}${stopHTML}<p class="text-[11px] text-slate-500">${elev ? `Desnivel del camino: ⬆️ sube ${Math.round(up).toLocaleString('es-EC')} m · ⬇️ baja ${Math.round(down).toLocaleString('es-EC')} m (de ${Math.round(elev[0])} a ${Math.round(elev[elev.length - 1])} m s.n.m.). ` : 'No se pudo obtener la altura del camino; cálculo en plano. '}Autonomía efectiva en esta ruta: ~${Math.round(eff)} km.</p></div>
                 ${elev ? profileSvg(elev, battAt) : ''}`;
 
             // Mapa con ruta y cargadores: Google Maps mientras haya cupo del día; si no, OpenStreetMap (ver /js/mapa.js)

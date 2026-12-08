@@ -79,7 +79,7 @@ import '../styles/tailwind.css';
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-sm">
-                    <thead class="text-left text-xs uppercase text-slate-400 border-b"><tr>
+                    <thead class="text-left text-xs uppercase text-slate-500 border-b"><tr>
                         <th class="p-2">ID</th><th class="p-2">Título</th><th class="p-2">Ciudad</th><th class="p-2">Potencia</th><th class="p-2">Conector</th><th class="p-2">Estado</th><th class="p-2">Dueño</th><th class="p-2"></th>
                     </tr></thead>
                     <tbody id="chargers-body"></tbody>
@@ -96,7 +96,7 @@ import '../styles/tailwind.css';
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-sm">
-                    <thead class="text-left text-xs uppercase text-slate-400 border-b"><tr>
+                    <thead class="text-left text-xs uppercase text-slate-500 border-b"><tr>
                         <th class="p-2">Nombre</th><th class="p-2">Correo</th><th class="p-2">Teléfono</th><th class="p-2">Acceso</th><th class="p-2">Cargadores</th><th class="p-2">Registro</th><th class="p-2">Último ingreso</th><th class="p-2">Acepta avisos</th><th class="p-2">Rol</th>
                     </tr></thead>
                     <tbody id="users-body"></tbody>
@@ -141,7 +141,7 @@ import '../styles/tailwind.css';
             <div id="visits-chart" class="relative w-full mb-6"></div>
             <p class="text-sm font-bold text-slate-700 mb-2">De dónde llegan</p>
             <table class="w-full text-sm max-w-md">
-                <thead class="text-left text-xs uppercase text-slate-400 border-b"><tr><th class="p-2">Origen</th><th class="p-2 text-right">Visitas</th></tr></thead>
+                <thead class="text-left text-xs uppercase text-slate-500 border-b"><tr><th class="p-2">Origen</th><th class="p-2 text-right">Visitas</th></tr></thead>
                 <tbody id="referrers-body"></tbody>
             </table>
         </section>
@@ -352,7 +352,7 @@ import '../styles/tailwind.css';
             (!term || [c.title, c.city, c.address, c.provincia, c.profiles?.full_name].some(f => normalize(f).includes(term))));
         document.getElementById('chargers-body').innerHTML = list.map(c => `
             <tr class="border-b border-slate-50 hover:bg-slate-50">
-                <td class="p-2 text-slate-400">${c.id}</td>
+                <td class="p-2 text-slate-500">${c.id}</td>
                 <td class="p-2 font-semibold text-slate-800">${escapeHtml(c.title)}</td>
                 <td class="p-2">${escapeHtml(c.city)}${c.country === 'CO' ? ' 🇨🇴' : ''}</td>
                 <td class="p-2">${escapeHtml(c.power)}</td>
@@ -365,7 +365,7 @@ import '../styles/tailwind.css';
                     <button onclick="openChargerForm(${c.id})" class="text-blue-600 hover:underline mr-2">Editar</button>
                     <button onclick="deleteCharger(${c.id})" class="text-red-600 hover:underline">Eliminar</button>
                 </td>
-            </tr>`).join('') || '<tr><td colspan="8" class="p-6 text-center text-slate-400">Sin resultados</td></tr>';
+            </tr>`).join('') || '<tr><td colspan="8" class="p-6 text-center text-slate-500">Sin resultados</td></tr>';
     }
 
     function openChargerForm(id) {
@@ -439,7 +439,7 @@ import '../styles/tailwind.css';
                         <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
                     </select>
                 </td>
-            </tr>`).join('') || '<tr><td colspan="9" class="p-6 text-center text-slate-400">Sin resultados</td></tr>';
+            </tr>`).join('') || '<tr><td colspan="9" class="p-6 text-center text-slate-500">Sin resultados</td></tr>';
     }
 
     // Exporta solo los contactos que dieron permiso (para correo o WhatsApp)
@@ -478,12 +478,12 @@ import '../styles/tailwind.css';
                 </div>
                 <p class="font-bold text-slate-800">${escapeHtml(a.title)}</p>
                 <p class="text-sm text-slate-600 mb-2">${escapeHtml(a.body || '')}</p>
-                <p class="text-xs text-slate-400 truncate mb-3">${escapeHtml(a.button_text || '')} → ${escapeHtml(a.link_url || 'sin enlace')}</p>
+                <p class="text-xs text-slate-500 truncate mb-3">${escapeHtml(a.button_text || '')} → ${escapeHtml(a.link_url || 'sin enlace')}</p>
                 <div class="flex gap-3 text-sm">
                     <button onclick="openAdForm(${a.id})" class="text-blue-600 hover:underline">Editar</button>
                     <button onclick="deleteAd(${a.id})" class="text-red-600 hover:underline">Eliminar</button>
                 </div>
-            </div>`).join('') || '<p class="text-slate-400 text-sm">No hay anuncios.</p>';
+            </div>`).join('') || '<p class="text-slate-500 text-sm">No hay anuncios.</p>';
     }
 
     function openAdForm(id) {
@@ -536,7 +536,7 @@ import '../styles/tailwind.css';
         const days = parseInt(document.getElementById('visits-range').value);
         const { data, error } = await _supabase.rpc('admin_visit_stats', { p_days: days });
         if (error) return console.error(error);
-        const pct = n => data.total ? ` <span class="text-sm font-medium text-slate-400">${Math.round(n * 100 / data.total)}%</span>` : '';
+        const pct = n => data.total ? ` <span class="text-sm font-medium text-slate-500">${Math.round(n * 100 / data.total)}%</span>` : '';
         document.getElementById('v-today').innerText = data.today;
         document.getElementById('v-total').innerText = data.total;
         document.getElementById('v-unique').innerText = data.unique;
@@ -546,7 +546,7 @@ import '../styles/tailwind.css';
         loadMapsUsage();
         document.getElementById('referrers-body').innerHTML = (data.referrers || []).map(r =>
             `<tr class="border-b border-slate-50"><td class="p-2">${escapeHtml(r.source)}</td><td class="p-2 text-right font-semibold">${r.visits}</td></tr>`
-        ).join('') || '<tr><td colspan="2" class="p-4 text-center text-slate-400">Aún no hay visitas</td></tr>';
+        ).join('') || '<tr><td colspan="2" class="p-4 text-center text-slate-500">Aún no hay visitas</td></tr>';
     }
 
     // Barras de una sola serie (visitas/día), con tooltip al pasar el mouse
@@ -606,18 +606,18 @@ import '../styles/tailwind.css';
             <div class="border rounded-xl p-3 ${r.status === 'nuevo' ? 'border-amber-300 bg-amber-50/50' : 'border-slate-200'}">
                 <div class="flex justify-between gap-2 flex-wrap">
                     <p class="font-bold text-slate-800">${escapeHtml(r.chargers?.title || 'Cargador eliminado')} <span class="text-xs font-normal text-slate-500">#${r.charger_id} · ${escapeHtml(r.chargers?.city || '')} · ${escapeHtml(r.chargers?.status || '')}</span></p>
-                    <span class="text-xs text-slate-400">${fmtDate(r.created_at)}</span>
+                    <span class="text-xs text-slate-500">${fmtDate(r.created_at)}</span>
                 </div>
                 <p class="text-sm mt-1">${REPORT_KIND[r.kind] || r.kind}</p>
                 ${r.message ? `<p class="text-sm text-slate-600 mt-1 whitespace-pre-line">${escapeHtml(r.message)}</p>` : ''}
-                <p class="text-[11px] text-slate-400 mt-1">${r.user_id ? 'Por: ' + escapeHtml(email(r.user_id) || 'usuario registrado') : 'Visitante sin cuenta'}</p>
+                <p class="text-[11px] text-slate-500 mt-1">${r.user_id ? 'Por: ' + escapeHtml(email(r.user_id) || 'usuario registrado') : 'Visitante sin cuenta'}</p>
                 <div class="flex flex-wrap gap-3 mt-2 text-sm">
                     ${r.chargers ? `<button onclick="openChargerForm(${r.charger_id})" class="text-blue-600 hover:underline">Editar cargador</button>
                     <button onclick="setChargerStatus(${r.charger_id}, 'NO DISPONIBLE').then(loadReports)" class="text-slate-700 hover:underline">Marcar no disponible</button>` : ''}
                     ${r.status === 'nuevo' ? `<button onclick="setReport(${r.id}, 'revisado')" class="text-green-700 font-bold hover:underline">✓ Marcar revisado</button>` : `<button onclick="setReport(${r.id}, 'nuevo')" class="text-slate-500 hover:underline">Volver a nuevo</button>`}
                     <button onclick="deleteReport(${r.id})" class="text-red-600 hover:underline">Eliminar</button>
                 </div>
-            </div>`).join('') || '<p class="text-sm text-slate-400 text-center py-6">No hay reportes.</p>';
+            </div>`).join('') || '<p class="text-sm text-slate-500 text-center py-6">No hay reportes.</p>';
     }
     async function setReport(id, status) {
         const { error } = await _supabase.from('charger_reports').update({ status }).eq('id', id);
@@ -653,7 +653,7 @@ import '../styles/tailwind.css';
                     </div>
                     <p class="text-xs text-slate-500">${l.kind === 'servicio' ? 'Servicio' : 'Producto'} · ${escapeHtml(l.category)} · ${l.price != null ? '$' + l.price : 'A convenir'} · ${escapeHtml(l.city || '')}${l.is_company ? ' · 🏢 ' + escapeHtml(l.company_name || 'Empresa') : ''}${l.is_seed ? ' · <b>PRUEBA</b>' : ''}</p>
                     <p class="text-xs text-slate-600 line-clamp-2">${escapeHtml(l.description || '')}</p>
-                    <p class="text-[11px] text-slate-400">Por: ${escapeHtml(owner(l.user_id)?.email || l.user_id)}${l.share_phone ? ' · Tel: ' + escapeHtml(l.contact_phone || '') : ' · Sin teléfono público'} · ${l.images?.length || 0} img</p>
+                    <p class="text-[11px] text-slate-500">Por: ${escapeHtml(owner(l.user_id)?.email || l.user_id)}${l.share_phone ? ' · Tel: ' + escapeHtml(l.contact_phone || '') : ' · Sin teléfono público'} · ${l.images?.length || 0} img</p>
                     <div class="flex flex-wrap gap-3 text-xs pt-1">
                         ${l.status !== 'aprobado' ? `<button onclick="setListing(${l.id}, 'aprobado')" class="text-green-700 font-bold hover:underline">✓ Aprobar</button>` : ''}
                         ${l.status !== 'rechazado' ? `<button onclick="rejectListing(${l.id})" class="text-amber-700 font-bold hover:underline">✕ Rechazar</button>` : ''}
@@ -662,7 +662,7 @@ import '../styles/tailwind.css';
                         <button onclick="deleteListing(${l.id})" class="text-red-600 hover:underline">Eliminar</button>
                     </div>
                 </div>
-            </div>`).join('') || '<p class="text-sm text-slate-400 text-center py-6 md:col-span-2">No hay publicaciones.</p>';
+            </div>`).join('') || '<p class="text-sm text-slate-500 text-center py-6 md:col-span-2">No hay publicaciones.</p>';
     }
     // Regenera el sitio para que la página /p/<id>.html (vista previa en WhatsApp) exista en ~2 minutos
     async function rebuildSite() {
