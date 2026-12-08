@@ -130,17 +130,17 @@ import '../styles/tailwind.css';
             <h2 class="text-xl font-bold text-slate-800">⏰ Carga programada (carga inteligente)</h2>
             <p class="text-xs text-slate-500 mb-3">Calcula a qué hora configurar el fin de la carga en tu BYD según tu batería, el % actual y el % que quieres alcanzar.</p>
             <div class="grid grid-cols-2 gap-2">
-                <div class="col-span-2"><label class="lbl">Modelo BYD</label><select id="s-model" class="field"></select></div>
-                <div class="col-span-2"><label class="lbl">Cómo cargas</label>
+                <div class="col-span-2"><label class="lbl" for="s-model">Modelo BYD</label><select id="s-model" class="field"></select></div>
+                <div class="col-span-2"><label class="lbl" for="s-source">Cómo cargas</label>
                     <select id="s-source" class="field">
                         <option value="7">Wallbox 7 kW (220V 32A)</option><option value="11">Wallbox 11 kW (trifásico)</option>
                         <option value="7">Cargador portátil 220V 32A (~7 kW)</option><option value="3.5">Cargador portátil 220V 16A (~3.5 kW)</option>
                         <option value="1.8">Tomacorriente 110V (~1.8 kW)</option>
                     </select></div>
-                <div><label class="lbl">Batería actual (%)</label><input id="s-from" type="number" value="20" min="0" max="99" class="field"></div>
-                <div><label class="lbl">Cargar hasta (%)</label><input id="s-to" type="number" value="80" min="1" max="100" class="field"></div>
-                <div><label class="lbl">Hora de inicio</label><input id="s-start" type="time" value="22:00" class="field"></div>
-                <div><label class="lbl">Precio energía ($/kWh)</label><input id="s-price" type="number" value="0.06" step="0.01" min="0" class="field"></div>
+                <div><label class="lbl" for="s-from">Batería actual (%)</label><input id="s-from" type="number" value="20" min="0" max="99" class="field"></div>
+                <div><label class="lbl" for="s-to">Cargar hasta (%)</label><input id="s-to" type="number" value="80" min="1" max="100" class="field"></div>
+                <div><label class="lbl" for="s-start">Hora de inicio</label><input id="s-start" type="time" value="22:00" class="field"></div>
+                <div><label class="lbl" for="s-price">Precio energía ($/kWh)</label><input id="s-price" type="number" value="0.06" step="0.01" min="0" class="field"></div>
             </div>
             <button onclick="calcSmart()" class="mt-3 w-full sm:w-auto bg-green-600 text-white px-6 py-2.5 rounded-lg font-bold hover:bg-green-700 shadow">Calcular</button>
             <div id="s-out" class="mt-3 bg-green-50 border border-green-200 rounded-xl p-4 text-sm"></div>
@@ -152,14 +152,14 @@ import '../styles/tailwind.css';
             <h2 class="text-xl font-bold text-slate-800">🗺️ Planificador de viajes</h2>
             <p class="text-xs text-slate-500 mb-3">Traza tu ruta y calcula con qué batería llegas considerando <b>las subidas y bajadas reales del camino</b> (en Ecuador pesan mucho: subir a la sierra consume más, bajar a la costa recupera energía). Ajusta la autonomía a tu carro.</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <div><label class="lbl">Origen</label><input id="p-from" list="ec-places" aria-label="Origen" placeholder="Ej: Quito" class="field"></div>
-                <div><label class="lbl">Destino</label><input id="p-to" list="ec-places" aria-label="Destino" placeholder="Ej: Manta" class="field"></div>
-                <div><label class="lbl">Vehículo</label><select id="p-model" onchange="presetModel()" class="field"></select></div>
-                <div><label class="lbl">Autonomía real en carretera plana (km)</label><input id="p-range" type="number" min="50" class="field"></div>
-                <div><label class="lbl">Batería al salir (%)</label><input id="p-batt" type="number" value="100" min="5" max="100" class="field"></div>
-                <div><label class="lbl">Conector de tu carro</label>
+                <div><label class="lbl" for="p-from">Origen</label><input id="p-from" list="ec-places" aria-label="Origen" placeholder="Ej: Quito" class="field"></div>
+                <div><label class="lbl" for="p-to">Destino</label><input id="p-to" list="ec-places" aria-label="Destino" placeholder="Ej: Manta" class="field"></div>
+                <div><label class="lbl" for="p-model">Vehículo</label><select id="p-model" onchange="presetModel()" class="field"></select></div>
+                <div><label class="lbl" for="p-range">Autonomía real en carretera plana (km)</label><input id="p-range" type="number" min="50" class="field"></div>
+                <div><label class="lbl" for="p-batt">Batería al salir (%)</label><input id="p-batt" type="number" value="100" min="5" max="100" class="field"></div>
+                <div><label class="lbl" for="p-conn">Conector de tu carro</label>
                     <select id="p-conn" class="field"><option value="">Mostrar todos</option><option value="tipo 2">Tipo 2</option><option value="tipo 1">Tipo 1</option><option value="ccs2">CCS2</option><option value="gbt">GB/T</option><option value="chademo">CHAdeMO</option></select></div>
-                <div><label class="lbl">Velocidad promedio</label>
+                <div><label class="lbl" for="p-speed">Velocidad promedio</label>
                     <select id="p-speed" class="field"><option value="0.9">~70 km/h (vías de montaña)</option><option value="1" selected>~90 km/h</option><option value="1.12">~100 km/h (+12%)</option><option value="1.3">~120 km/h (+30%)</option></select></div>
 
             </div>
@@ -175,17 +175,17 @@ import '../styles/tailwind.css';
             <h2 class="text-xl font-bold text-slate-800">💰 Calculadora de costos de carga</h2>
             <p class="text-xs text-slate-500 mb-3">Suma energía, activación y tiempo, y lo convierte a costo por 100 km. Ej.: algunos puntos cobran $4 de activación + $0.10 por minuto + la energía.</p>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <div class="col-span-2"><label class="lbl">Red / tarifa</label>
+                <div class="col-span-2"><label class="lbl" for="c-red">Red / tarifa</label>
                     <select id="c-red" onchange="presetRed()" class="field">
                         <option value="conectz">Conectz (rápida DC)</option><option value="ecored">EcoRed</option><option value="mevo">Mevo / Evinka (ref.)</option>
                         <option value="primax">Primax Pelileo ($7 / 32 min)</option><option value="casa">Carga en casa (ref.)</option><option value="manual">Manual</option>
                     </select></div>
-                <div><label class="lbl">Energía (kWh)</label><input id="c-kwh" type="number" value="30" step="0.5" class="field"></div>
-                <div><label class="lbl">$ / kWh</label><input id="c-pkwh" type="number" value="0.17" step="0.01" class="field"></div>
-                <div><label class="lbl">Activación ($)</label><input id="c-act" type="number" value="4" step="0.1" class="field"></div>
-                <div><label class="lbl">Minutos</label><input id="c-min" type="number" value="40" class="field"></div>
-                <div><label class="lbl">$ / minuto</label><input id="c-pmin" type="number" value="0.10" step="0.01" class="field"></div>
-                <div><label class="lbl">Km que te dan</label><input id="c-km" type="number" value="180" class="field"></div>
+                <div><label class="lbl" for="c-kwh">Energía (kWh)</label><input id="c-kwh" type="number" value="30" step="0.5" class="field"></div>
+                <div><label class="lbl" for="c-pkwh">$ / kWh</label><input id="c-pkwh" type="number" value="0.17" step="0.01" class="field"></div>
+                <div><label class="lbl" for="c-act">Activación ($)</label><input id="c-act" type="number" value="4" step="0.1" class="field"></div>
+                <div><label class="lbl" for="c-min">Minutos</label><input id="c-min" type="number" value="40" class="field"></div>
+                <div><label class="lbl" for="c-pmin">$ / minuto</label><input id="c-pmin" type="number" value="0.10" step="0.01" class="field"></div>
+                <div><label class="lbl" for="c-km">Km que te dan</label><input id="c-km" type="number" value="180" class="field"></div>
             </div>
             <button onclick="calcCost()" class="mt-3 bg-green-600 text-white px-6 py-2.5 rounded-lg font-bold hover:bg-green-700 shadow">Calcular</button>
             <div id="c-out" class="hidden mt-3 bg-green-50 border border-green-200 rounded-xl p-4 text-sm"></div>
@@ -229,10 +229,10 @@ import '../styles/tailwind.css';
             <details class="mt-3">
                 <summary class="cursor-pointer text-sm font-bold text-green-700">+ Aportar mi medición</summary>
                 <div class="grid grid-cols-2 gap-2 mt-2">
-                    <div><label class="lbl">Modelo</label><input id="d-model" maxlength="60" placeholder="Ej: Yuan Pro 2026" class="field"></div>
-                    <div><label class="lbl">Zona</label><select id="d-zone" class="field"><option>Sierra</option><option>Costa</option><option>Carretera</option></select></div>
-                    <div><label class="lbl">Km reales al 100%</label><input id="d-km" type="number" min="1" class="field"></div>
-                    <div><label class="lbl">Nota</label><input id="d-note" maxlength="120" placeholder="Llantas, velocidad…" class="field"></div>
+                    <div><label class="lbl" for="d-model">Modelo</label><input id="d-model" maxlength="60" placeholder="Ej: Yuan Pro 2026" class="field"></div>
+                    <div><label class="lbl" for="d-zone">Zona</label><select id="d-zone" class="field"><option>Sierra</option><option>Costa</option><option>Carretera</option></select></div>
+                    <div><label class="lbl" for="d-km">Km reales al 100%</label><input id="d-km" type="number" min="1" class="field"></div>
+                    <div><label class="lbl" for="d-note">Nota</label><input id="d-note" maxlength="120" placeholder="Llantas, velocidad…" class="field"></div>
                 </div>
                 <button onclick="addAutonomia()" class="mt-2 bg-green-600 text-white px-4 py-2 rounded-lg font-bold text-sm">Enviar dato</button>
             </details>
@@ -246,12 +246,12 @@ import '../styles/tailwind.css';
             <details class="mt-3">
                 <summary class="cursor-pointer text-sm font-bold text-green-700">+ Publicar mi reporte</summary>
                 <div class="grid grid-cols-2 gap-2 mt-2">
-                    <div class="col-span-2"><label class="lbl">Ruta</label><input id="t-ruta" maxlength="80" placeholder="Ej: Quito – Baños" class="field"></div>
-                    <div><label class="lbl">Velocidad (km/h)</label><input id="t-vel" type="number" class="field"></div>
-                    <div><label class="lbl">Batería usada (%)</label><input id="t-batt" type="number" class="field"></div>
-                    <div><label class="lbl">Costo carga ($)</label><input id="t-costo" type="number" step="0.1" class="field"></div>
-                    <div><label class="lbl">Tiempo de carga</label><input id="t-tiempo" maxlength="40" placeholder="35 min al 80%" class="field"></div>
-                    <div class="col-span-2"><label class="lbl">Comentario</label><input id="t-com" maxlength="160" class="field"></div>
+                    <div class="col-span-2"><label class="lbl" for="t-ruta">Ruta</label><input id="t-ruta" maxlength="80" placeholder="Ej: Quito – Baños" class="field"></div>
+                    <div><label class="lbl" for="t-vel">Velocidad (km/h)</label><input id="t-vel" type="number" class="field"></div>
+                    <div><label class="lbl" for="t-batt">Batería usada (%)</label><input id="t-batt" type="number" class="field"></div>
+                    <div><label class="lbl" for="t-costo">Costo carga ($)</label><input id="t-costo" type="number" step="0.1" class="field"></div>
+                    <div><label class="lbl" for="t-tiempo">Tiempo de carga</label><input id="t-tiempo" maxlength="40" placeholder="35 min al 80%" class="field"></div>
+                    <div class="col-span-2"><label class="lbl" for="t-com">Comentario</label><input id="t-com" maxlength="160" class="field"></div>
                 </div>
                 <button onclick="addTrip()" class="mt-2 bg-green-600 text-white px-4 py-2 rounded-lg font-bold text-sm">Publicar reporte</button>
             </details>
@@ -315,21 +315,21 @@ import '../styles/tailwind.css';
             </div>
             <input type="hidden" id="pub-id">
             <div class="grid grid-cols-2 gap-2">
-                <div><label class="lbl">Tipo</label><select id="pub-kind" class="field"><option value="producto">Producto</option><option value="servicio">Servicio</option></select></div>
-                <div><label class="lbl">Categoría</label>
+                <div><label class="lbl" for="pub-kind">Tipo</label><select id="pub-kind" class="field"><option value="producto">Producto</option><option value="servicio">Servicio</option></select></div>
+                <div><label class="lbl" for="pub-cat">Categoría</label>
                     <select id="pub-cat" class="field">
                         <option>Accesorios</option><option>Cargadores</option><option>Vehículos</option><option>Llantas</option><option>Repuestos</option>
                         <option>Instalación</option><option>Servicios</option><option>Seguros</option><option>Otros</option>
                     </select></div>
             </div>
-            <div><label class="lbl">Título</label><input id="pub-name" required minlength="3" maxlength="120" placeholder="Ej: Wallbox 7 kW nuevo" class="field"></div>
+            <div><label class="lbl" for="pub-name">Título</label><input id="pub-name" required minlength="3" maxlength="120" placeholder="Ej: Wallbox 7 kW nuevo" class="field"></div>
             <div class="grid grid-cols-2 gap-2">
-                <div><label class="lbl">Precio (USD)</label><input id="pub-price" type="number" min="0" step="0.01" placeholder="Vacío = a convenir" class="field"></div>
-                <div><label class="lbl">Ciudad</label><input id="pub-city" list="ec-places" maxlength="80" placeholder="Escribe y elige" class="field"></div>
+                <div><label class="lbl" for="pub-price">Precio (USD)</label><input id="pub-price" type="number" min="0" step="0.01" placeholder="Vacío = a convenir" class="field"></div>
+                <div><label class="lbl" for="pub-city">Ciudad</label><input id="pub-city" list="ec-places" maxlength="80" placeholder="Escribe y elige" class="field"></div>
             </div>
-            <div><label class="lbl">Descripción</label><textarea id="pub-desc" rows="3" maxlength="3000" placeholder="Estado, características, envío, garantía…" class="field"></textarea></div>
+            <div><label class="lbl" for="pub-desc">Descripción</label><textarea id="pub-desc" rows="3" maxlength="3000" placeholder="Estado, características, envío, garantía…" class="field"></textarea></div>
             <div>
-                <label class="lbl">Imágenes (hasta 6)</label>
+                <label class="lbl" for="pub-files">Imágenes (hasta 6)</label>
                 <input id="pub-files" type="file" accept="image/*" multiple class="text-sm w-full">
                 <div id="pub-previews" class="flex gap-1.5 mt-1.5 flex-wrap"></div>
             </div>
@@ -1152,7 +1152,7 @@ import '../styles/tailwind.css';
             <div class="border border-slate-200 rounded-xl p-3">
                 <div class="flex justify-between gap-2"><p class="font-semibold text-slate-800 text-sm">${escapeHtml(d.n)}</p><span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full h-fit">${d.c}</span></div>
                 <p class="text-xs text-slate-500">${escapeHtml(d.d)}</p>
-                ${!d.t ? '<p class="text-[11px] text-slate-400 mt-1">Sin número directo.</p>'
+                ${!d.t ? '<p class="text-[11px] text-slate-500 mt-1">Sin número directo.</p>'
                     : currentUser ? `<a href="https://wa.me/${d.t}?text=${encodeURIComponent('Hola, vengo de la comunidad EvCarga. Quisiera información.')}" target="_blank" rel="noopener" class="inline-block mt-1 text-xs font-bold text-green-700">💬 WhatsApp +${d.t}</a>`
                     : `<button onclick="requireLogin('Ingresa para ver los contactos del directorio.')" class="mt-1 py-1.5 text-xs font-bold text-slate-600 hover:text-green-700">🔒 Ingresa para ver el contacto</button>`}
             </div>`).join('');

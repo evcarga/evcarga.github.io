@@ -171,22 +171,22 @@ import '../styles/tailwind.css';
             <h2 class="text-xl font-bold text-slate-800">Editar publicación</h2>
             <input type="hidden" id="l-id">
             <div class="grid grid-cols-2 gap-3">
-                <div><label class="lbl">Tipo</label><select id="l-kind" class="field"><option value="producto">Producto</option><option value="servicio">Servicio</option></select></div>
-                <div><label class="lbl">Categoría</label><input id="l-cat" class="field" maxlength="40" required></div>
+                <div><label class="lbl" for="l-kind">Tipo</label><select id="l-kind" class="field"><option value="producto">Producto</option><option value="servicio">Servicio</option></select></div>
+                <div><label class="lbl" for="l-cat">Categoría</label><input id="l-cat" class="field" maxlength="40" required></div>
             </div>
-            <div><label class="lbl">Título</label><input id="l-title" class="field" maxlength="120" required></div>
+            <div><label class="lbl" for="l-title">Título</label><input id="l-title" class="field" maxlength="120" required></div>
             <div class="grid grid-cols-2 gap-3">
-                <div><label class="lbl">Precio (vacío = a convenir)</label><input id="l-price" type="number" step="0.01" min="0" class="field"></div>
-                <div><label class="lbl">Ciudad</label><input id="l-city" class="field" maxlength="80"></div>
+                <div><label class="lbl" for="l-price">Precio (vacío = a convenir)</label><input id="l-price" type="number" step="0.01" min="0" class="field"></div>
+                <div><label class="lbl" for="l-city">Ciudad</label><input id="l-city" class="field" maxlength="80"></div>
             </div>
-            <div><label class="lbl">Descripción</label><textarea id="l-desc" rows="4" maxlength="3000" class="field"></textarea></div>
+            <div><label class="lbl" for="l-desc">Descripción</label><textarea id="l-desc" rows="4" maxlength="3000" class="field"></textarea></div>
             <div class="grid grid-cols-2 gap-3">
                 <label class="flex items-center gap-2 text-sm font-bold"><input id="l-company" type="checkbox" class="w-4 h-4"> Empresa</label>
                 <input id="l-company-name" class="field" maxlength="80" placeholder="Nombre de la empresa">
             </div>
             <div class="grid grid-cols-2 gap-3">
-                <div><label class="lbl">Estado</label><select id="l-status" class="field"><option value="pendiente">Pendiente</option><option value="aprobado">Aprobado</option><option value="rechazado">Rechazado</option></select></div>
-                <div><label class="lbl">Nota para el usuario</label><input id="l-note" class="field" maxlength="300"></div>
+                <div><label class="lbl" for="l-status">Estado</label><select id="l-status" class="field"><option value="pendiente">Pendiente</option><option value="aprobado">Aprobado</option><option value="rechazado">Rechazado</option></select></div>
+                <div><label class="lbl" for="l-note">Nota para el usuario</label><input id="l-note" class="field" maxlength="300"></div>
             </div>
             <div class="flex justify-end gap-2 pt-2">
                 <button type="button" onclick="closeModal('modal-listing')" class="px-4 py-2 text-slate-500 hover:bg-slate-100 rounded-lg">Cancelar</button>
@@ -200,34 +200,34 @@ import '../styles/tailwind.css';
         <form id="form-charger" class="bg-white p-6 rounded-2xl w-full max-w-2xl shadow-2xl max-h-[90vh] overflow-y-auto m-4 space-y-3">
             <h2 id="charger-form-title" class="text-xl font-bold text-slate-800">Cargador</h2>
             <input type="hidden" id="c-id">
-            <div><label class="lbl">Título</label><input id="c-title" class="field" required maxlength="120"></div>
+            <div><label class="lbl" for="c-title">Título</label><input id="c-title" class="field" required maxlength="120"></div>
             <div class="grid grid-cols-2 gap-3">
-                <div><label class="lbl">Ciudad</label><input id="c-city" class="field" required maxlength="80"></div>
-                <div><label class="lbl">Provincia</label><input id="c-provincia" class="field" maxlength="80"></div>
+                <div><label class="lbl" for="c-city">Ciudad</label><input id="c-city" class="field" required maxlength="80"></div>
+                <div><label class="lbl" for="c-provincia">Provincia</label><input id="c-provincia" class="field" maxlength="80"></div>
             </div>
-            <div><label class="lbl">Dirección</label><input id="c-address" class="field" maxlength="160"></div>
+            <div><label class="lbl" for="c-address">Dirección</label><input id="c-address" class="field" maxlength="160"></div>
             <div class="grid grid-cols-2 gap-3">
-                <div><label class="lbl">Tipo conector</label><input id="c-type" class="field" list="types-list" maxlength="120"></div>
-                <div><label class="lbl">Potencia</label><input id="c-power" class="field" list="power-list" maxlength="60"></div>
+                <div><label class="lbl" for="c-type">Tipo conector</label><input id="c-type" class="field" list="types-list" maxlength="120"></div>
+                <div><label class="lbl" for="c-power">Potencia</label><input id="c-power" class="field" list="power-list" maxlength="60"></div>
             </div>
             <datalist id="types-list"><option>Tipo 1</option><option>Tipo 2</option><option>Pared Tipo 2</option><option>CCS2</option><option>Chademo</option><option>GBT</option><option>Toma 220v</option><option>Toma 110v</option><option>Electrolinera</option></datalist>
             <datalist id="power-list"><option>3.7 KW</option><option>7 KW</option><option>15 KW</option><option>50 KW</option><option>60 KW</option><option>90 KW</option></datalist>
             <div class="grid grid-cols-2 gap-3">
-                <div><label class="lbl">Precio / kWh</label><input id="c-price-kwh" class="field"></div>
-                <div><label class="lbl">Precio / h parqueo</label><input id="c-price-parking" class="field"></div>
+                <div><label class="lbl" for="c-price-kwh">Precio / kWh</label><input id="c-price-kwh" class="field"></div>
+                <div><label class="lbl" for="c-price-parking">Precio / h parqueo</label><input id="c-price-parking" class="field"></div>
             </div>
             <div class="grid grid-cols-2 gap-3">
-                <div><label class="lbl">Tipo parqueadero</label><input id="c-parking-type" class="field" maxlength="60"></div>
-                <div><label class="lbl">Horario</label><input id="c-schedule" class="field" maxlength="120"></div>
+                <div><label class="lbl" for="c-parking-type">Tipo parqueadero</label><input id="c-parking-type" class="field" maxlength="60"></div>
+                <div><label class="lbl" for="c-schedule">Horario</label><input id="c-schedule" class="field" maxlength="120"></div>
             </div>
             <div class="grid grid-cols-2 gap-3">
-                <div><label class="lbl">Latitud</label><input id="c-lat" type="number" step="any" class="field" required></div>
-                <div><label class="lbl">Longitud</label><input id="c-lng" type="number" step="any" class="field" required></div>
+                <div><label class="lbl" for="c-lat">Latitud</label><input id="c-lat" type="number" step="any" class="field" required></div>
+                <div><label class="lbl" for="c-lng">Longitud</label><input id="c-lng" type="number" step="any" class="field" required></div>
             </div>
-            <div><label class="lbl">Link Google Maps</label><input id="c-link" type="url" class="field"></div>
+            <div><label class="lbl" for="c-link">Link Google Maps</label><input id="c-link" type="url" class="field"></div>
             <div class="grid grid-cols-2 gap-3">
-                <div><label class="lbl">Estado</label><select id="c-status" class="field"><option>DISPONIBLE</option><option>OCUPADO</option><option>NO DISPONIBLE</option></select></div>
-                <div><label class="lbl">Teléfono de contacto</label><input id="c-contact-phone" class="field" maxlength="30"></div>
+                <div><label class="lbl" for="c-status">Estado</label><select id="c-status" class="field"><option>DISPONIBLE</option><option>OCUPADO</option><option>NO DISPONIBLE</option></select></div>
+                <div><label class="lbl" for="c-contact-phone">Teléfono de contacto</label><input id="c-contact-phone" class="field" maxlength="30"></div>
             </div>
             <div class="flex justify-end gap-2 pt-2">
                 <button type="button" onclick="closeModal('modal-charger')" class="px-4 py-2 text-slate-500 hover:bg-slate-100 rounded-lg">Cancelar</button>
@@ -242,16 +242,16 @@ import '../styles/tailwind.css';
             <h2 class="text-xl font-bold text-slate-800">Anuncio</h2>
             <input type="hidden" id="a-id">
             <div class="grid grid-cols-2 gap-3">
-                <div><label class="lbl">Tipo</label><select id="a-kind" class="field"><option value="fixed">Fijo (banner)</option><option value="popup">Flotante (a los 5 s)</option></select></div>
-                <div><label class="lbl">Orden</label><input id="a-order" type="number" value="0" class="field"></div>
+                <div><label class="lbl" for="a-kind">Tipo</label><select id="a-kind" class="field"><option value="fixed">Fijo (banner)</option><option value="popup">Flotante (a los 5 s)</option></select></div>
+                <div><label class="lbl" for="a-order">Orden</label><input id="a-order" type="number" value="0" class="field"></div>
             </div>
-            <div><label class="lbl">Título</label><input id="a-title" class="field" required maxlength="140"></div>
-            <div><label class="lbl">Texto</label><textarea id="a-body" rows="3" class="field" maxlength="500"></textarea></div>
+            <div><label class="lbl" for="a-title">Título</label><input id="a-title" class="field" required maxlength="140"></div>
+            <div><label class="lbl" for="a-body">Texto</label><textarea id="a-body" rows="3" class="field" maxlength="500"></textarea></div>
             <div class="grid grid-cols-2 gap-3">
-                <div><label class="lbl">Texto del botón</label><input id="a-button" class="field" maxlength="40"></div>
-                <div><label class="lbl">Enlace (https://)</label><input id="a-link" type="url" class="field"></div>
+                <div><label class="lbl" for="a-button">Texto del botón</label><input id="a-button" class="field" maxlength="40"></div>
+                <div><label class="lbl" for="a-link">Enlace (https://)</label><input id="a-link" type="url" class="field"></div>
             </div>
-            <div><label class="lbl">Imagen (URL https, opcional)</label><input id="a-image" type="url" class="field"></div>
+            <div><label class="lbl" for="a-image">Imagen (URL https, opcional)</label><input id="a-image" type="url" class="field"></div>
             <label class="flex items-center gap-2 text-sm font-bold"><input id="a-active" type="checkbox" class="w-4 h-4"> Activo</label>
             <div class="flex justify-end gap-2 pt-2">
                 <button type="button" onclick="closeModal('modal-ad')" class="px-4 py-2 text-slate-500 hover:bg-slate-100 rounded-lg">Cancelar</button>
