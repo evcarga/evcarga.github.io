@@ -145,16 +145,14 @@ const jsonLd = {
     </div>
 
     {withCoords.length > 0 && (
-        <>
-            <script is:inline src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-            <script is:inline define:vars={{ pts: withCoords.map((c) => [c.lat, c.lng, c.title]) }}>
-                const map = L.map('city-map', { scrollWheelZoom: false });
-                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    attribution: '&copy; OpenStreetMap', maxZoom: 19,
-                }).addTo(map);
-                const markers = pts.map(([lat, lng, t]) => L.marker([lat, lng], { title: t }).addTo(map).bindPopup(t.replace(/</g, '&lt;')));
-                map.fitBounds(L.featureGroup(markers).getBounds().pad(0.3), { maxZoom: 15 });
-            </script>
-        </>
+        <script is:inline define:vars={{ pts: withCoords.map((c) => [c.lat, c.lng, c.title, c.status === 'NO DISPONIBLE' ? 'caido' : maxKw(c.power) >= 50 ? 'rapido' : 'disponible']) }}>
+            // Mapa de la ciudad: Google Maps mientras haya cupo del día; si no, OpenStreetMap (ver /js/mapa.js)
+            addEventListener('DOMContentLoaded', async () => {
+                if (!window.EvMapa) return;
+                const m = await EvMapa.crear('city-map', { centro: [pts[0][0], pts[0][1]], zoom: 13, gestos: 'cooperative' });
+                pts.forEach(([lat, lng, t, color]) => m.marcador([lat, lng], { color, titulo: t, popup: '<b>' + String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</b>' }));
+                m.encuadrar(pts.map((p) => [p[0], p[1]]), { maxZoom: 15 });
+            });
+        </script>
     )}
 </Seo>

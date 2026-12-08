@@ -1,6 +1,7 @@
 ---
 // Página para compartir una publicación (/p/<id>.html): WhatsApp lee la imagen, el título y la descripción
 import { getApprovedListings, priceText } from '../../lib/market.js';
+import '../../styles/tailwind.css';
 
 export async function getStaticPaths() {
   return (await getApprovedListings()).map((l) => ({ params: { id: String(l.id) }, props: { listing: l } }));
@@ -40,8 +41,9 @@ const open = `/entorno.html?p=${l.id}`;
     <meta name="twitter:title" content={`${l.title} · ${price}`}>
     <meta name="twitter:description" content={desc}>
     <meta name="twitter:image" content={image}>
-    <script is:inline src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
     <style is:global>body { font-family: 'Inter', sans-serif; background: #f8fafc; }</style>
 </head>
 <body class="text-slate-700 pb-24">

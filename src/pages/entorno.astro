@@ -1,6 +1,7 @@
 ---
 // Comunidad EV: marketplace, asistente, planificador, calculadora, apps, directorio y aportes
 import { PLACES } from '../lib/ecuador-places.js';
+import '../styles/tailwind.css';
 ---
 <!DOCTYPE html>
 <html lang="es">
@@ -25,10 +26,11 @@ import { PLACES } from '../lib/ecuador-places.js';
     <meta property="og:title" content="Comunidad EV Ecuador | EvCarga">
     <meta property="og:description" content="Marketplace EV, planificador de rutas con cargadores, calculadora de costos y asistente con IA.">
     <meta property="og:image" content="https://evcarga.github.io/favicon-512.png">
-    <script is:inline src="https://cdn.tailwindcss.com"></script>
-    <script is:inline src="https://unpkg.com/@supabase/supabase-js@2"></script>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script is:inline src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+    <script is:inline defer src="/js/mapa.js?v=20261207"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" media="print" onload="this.media='all'">
     <style is:global>
         body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
         .modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 50; justify-content: center; align-items: center; backdrop-filter: blur(4px); }
@@ -405,7 +407,6 @@ import { PLACES } from '../lib/ecuador-places.js';
         </form>
     </div>
 
-<script is:inline src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script is:inline>
     // ================= CONFIGURACIÓN =================
     const SUPABASE_URL = 'https://yjnlfewsgksdsvsimdjs.supabase.co';
@@ -912,7 +913,7 @@ import { PLACES } from '../lib/ecuador-places.js';
     }
     presetModel();
 
-    let routeMap = null, routeLayer = null, allChargers = null;
+    let routeMap = null, routeMapP = null, routeItems = [], allChargers = null;
     async function geocode(q) {
         const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ec&q=${encodeURIComponent(q)}`);
         const r = await res.json();
@@ -1042,20 +1043,21 @@ import { PLACES } from '../lib/ecuador-places.js';
                 <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-1">${verdict}${stopHTML}<p class="text-[11px] text-slate-400">${elev ? `Desnivel del camino: ⬆️ sube ${Math.round(up).toLocaleString('es-EC')} m · ⬇️ baja ${Math.round(down).toLocaleString('es-EC')} m (de ${Math.round(elev[0])} a ${Math.round(elev[elev.length - 1])} m s.n.m.). ` : 'No se pudo obtener la altura del camino; cálculo en plano. '}Autonomía efectiva en esta ruta: ~${Math.round(eff)} km.</p></div>
                 ${elev ? profileSvg(elev, battAt) : ''}`;
 
-            // Mapa con ruta y cargadores
+            // Mapa con ruta y cargadores: Google Maps mientras haya cupo del día; si no, OpenStreetMap (ver /js/mapa.js)
             $('route-map').classList.remove('hidden');
-            if (!routeMap) {
-                routeMap = L.map('route-map', { scrollWheelZoom: false });
-                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap', maxZoom: 19 }).addTo(routeMap);
-            }
-            if (routeLayer) routeLayer.remove();
-            routeLayer = L.featureGroup().addTo(routeMap);
-            L.polyline(coords, { color: '#16a34a', weight: 5, opacity: 0.85 }).addTo(routeLayer);
-            L.marker(a, { title: from }).addTo(routeLayer).bindPopup('Origen: ' + escapeHtml(from));
-            L.marker(b, { title: to }).addTo(routeLayer).bindPopup('Destino: ' + escapeHtml(to));
-            onRoute.forEach(c => L.marker([c.lat, c.lng], { icon: L.divIcon({ className: '', html: `<div class="marker-dot" style="background:${c.fast ? '#2563eb' : '#16a34a'}"></div>`, iconSize: [14, 14] }) })
-                .addTo(routeLayer).bindPopup(`<b>${escapeHtml(c.title)}</b><p class="text-xs">${escapeHtml(c.power || '')} · ${escapeHtml(c.charger_type || '')}</p><p class="text-xs">Km ${Math.round(c.km)} del trayecto</p>`));
-            setTimeout(() => { routeMap.invalidateSize(); routeMap.fitBounds(routeLayer.getBounds().pad(0.05)); }, 50);
+            try {
+                if (!routeMap) routeMap = await (routeMapP ||= EvMapa.crear('route-map', { centro: a, zoom: 8, gestos: 'cooperative' }));
+                routeItems.forEach(x => x.quitar());
+                routeItems = [routeMap.linea(coords, { color: '#16a34a', grosor: 5 })];
+                routeItems.push(routeMap.marcador(a, { color: 'origen', titulo: from, popup: 'Origen: ' + escapeHtml(from) }));
+                routeItems.push(routeMap.marcador(b, { color: 'destino', titulo: to, popup: 'Destino: ' + escapeHtml(to) }));
+                onRoute.forEach(c => routeItems.push(routeMap.marcador([c.lat, c.lng], {
+                    tipo: 'punto', color: c.fast ? 'rapido' : 'disponible', titulo: c.title,
+                    popup: `<b>${escapeHtml(c.title)}</b><p class="text-xs">${escapeHtml(c.power || '')} · ${escapeHtml(c.charger_type || '')}</p><p class="text-xs">Km ${Math.round(c.km)} del trayecto</p>`,
+                })));
+                routeMap.ajustar();
+                routeMap.encuadrar(coords, { maxZoom: 14 });
+            } catch (e) { console.error(e); routeMapP = null; $('route-map').classList.add('hidden'); }
 
             $('p-chargers').innerHTML = onRoute.length
                 ? `<p class="text-sm font-bold text-slate-700">⚡ ${onRoute.length} cargadores en la ruta${conn ? ' compatibles' : ''} (a menos de 3 km)</p>` + onRoute.map(c => `

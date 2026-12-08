@@ -1,5 +1,6 @@
 ---
 // Página no encontrada. Si es una publicación recién aprobada (aún sin página), lleva a ella.
+import '../styles/tailwind.css';
 ---
 <!DOCTYPE html>
 <html lang="es">
@@ -17,7 +18,6 @@
         const m = location.pathname.match(/^\/p\/(\d+)(\.html)?$/);
         if (m) location.replace('/entorno.html?p=' + m[1]);
     </script>
-    <script is:inline src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-50 min-h-screen flex items-center justify-center p-6 text-center">
     <div>

@@ -1,3 +1,6 @@
+---
+import '../styles/tailwind.css';
+---
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -11,9 +14,10 @@
     <link rel="shortcut icon" href="/favicon.ico?v=2">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
     <title>EvCar - Administración</title>
-    <script is:inline src="https://cdn.tailwindcss.com"></script>
-    <script is:inline src="https://unpkg.com/@supabase/supabase-js@2"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script is:inline src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" media="print" onload="this.media='all'">
     <style is:global>
         body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
         .modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 50; justify-content: center; align-items: center; backdrop-filter: blur(4px); }
@@ -126,6 +130,15 @@
                 <div class="bg-slate-50 rounded-xl p-3"><p class="lbl">Visitantes únicos</p><p id="v-unique" class="text-2xl font-bold text-slate-800">–</p></div>
                 <div class="bg-slate-50 rounded-xl p-3"><p class="lbl">Desde celular</p><p id="v-mobile" class="text-2xl font-bold text-slate-800">–</p></div>
                 <div class="bg-slate-50 rounded-xl p-3"><p class="lbl">Con sesión</p><p id="v-logged" class="text-2xl font-bold text-slate-800">–</p></div>
+            </div>
+            <!-- Uso de Google Maps: si se acaba el cupo del día, la web usa OpenStreetMap (gratis) -->
+            <div class="bg-blue-50 border border-blue-100 rounded-xl p-3 mb-5">
+                <p class="text-sm font-bold text-slate-700">🗺️ Google Maps hoy</p>
+                <div class="flex flex-wrap gap-x-6 gap-y-1 text-sm mt-1">
+                    <span>Mapas cargados: <b id="g-cargas">–</b> / 100</span>
+                    <span>Búsquedas: <b id="g-busquedas">–</b> / 50</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1">Límite diario para no salir de la capa gratuita de Google. Al llegar al límite se usa OpenStreetMap hasta el día siguiente.</p>
             </div>
             <p class="text-sm font-bold text-slate-700 mb-2">Visitas por día</p>
             <div id="visits-chart" class="relative w-full mb-6"></div>
@@ -513,6 +526,15 @@
     }
 
     // ================= VISITAS =================
+    // Cupo de Google Maps usado hoy (lo cuenta la función get-maps-key)
+    async function loadMapsUsage() {
+        const { data, error } = await _supabase.rpc('admin_maps_uso', { p_dias: 1 });
+        if (error) return console.error(error);
+        const hoy = (data || [])[0] || { cargas: 0, busquedas: 0 };
+        document.getElementById('g-cargas').innerText = hoy.cargas;
+        document.getElementById('g-busquedas').innerText = hoy.busquedas;
+    }
+
     async function loadVisits() {
         const days = parseInt(document.getElementById('visits-range').value);
         const { data, error } = await _supabase.rpc('admin_visit_stats', { p_days: days });
@@ -524,6 +546,7 @@
         document.getElementById('v-mobile').innerHTML = data.mobile + pct(data.mobile);
         document.getElementById('v-logged').innerHTML = data.logged + pct(data.logged);
         renderVisitsChart(data.by_day || []);
+        loadMapsUsage();
         document.getElementById('referrers-body').innerHTML = (data.referrers || []).map(r =>
             `<tr class="border-b border-slate-50"><td class="p-2">${escapeHtml(r.source)}</td><td class="p-2 text-right font-semibold">${r.visits}</td></tr>`
         ).join('') || '<tr><td colspan="2" class="p-4 text-center text-slate-400">Aún no hay visitas</td></tr>';
