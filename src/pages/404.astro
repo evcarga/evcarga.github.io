@@ -8,6 +8,8 @@ import '../styles/tailwind.css';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
+    <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+    <link rel="icon" href="/favicon-48.png?v=2" type="image/png" sizes="48x48">
     <title>Marketplace EvCarga Ecuador</title>
     <!-- Vista previa genérica si se comparte una publicación antes de generar su página -->
     <meta property="og:site_name" content="EvCarga Ecuador">
@@ -20,10 +22,15 @@ import '../styles/tailwind.css';
     </script>
 </head>
 <body class="bg-slate-50 min-h-screen flex items-center justify-center p-6 text-center">
-    <div>
-        <p class="text-5xl mb-3">🔌</p>
+    <div class="max-w-sm">
+        <a href="/" class="inline-flex items-center gap-2.5 mb-8"><img src="/favicon-96.png?v=2" alt="" width="40" height="40" class="rounded-lg"><span class="text-2xl font-bold text-slate-800 tracking-tight">EvCar</span></a>
+        <p class="text-5xl mb-3" aria-hidden="true">🔌</p>
         <h1 class="text-xl font-bold text-slate-800 mb-2">No encontramos esta página</h1>
-        <a href="/" class="inline-block bg-green-600 text-white px-5 py-2.5 rounded-lg font-bold">Ir al mapa de cargadores</a>
+        <p class="text-sm text-slate-500 mb-6">Puede que el enlace haya cambiado. Busca el cargador en el mapa o por ciudad.</p>
+        <div class="flex flex-col sm:flex-row gap-2 justify-center">
+            <a href="/" class="bg-green-600 hover:bg-green-700 text-white px-5 py-2.5 rounded-lg font-bold transition">Ir al mapa de cargadores</a>
+            <a href="/cargadores.html" class="bg-white border border-slate-300 hover:border-green-500 text-slate-700 px-5 py-2.5 rounded-lg font-bold transition">Ver ciudades</a>
+        </div>
     </div>
 </body>
 </html>

@@ -102,12 +102,9 @@ import '../styles/tailwind.css';
     </script>
     <script is:inline defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
     <script is:inline defer src="/js/mapa.js?v=20261207"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" media="print" onload="this.media='all'">
     
     <style is:global>
-        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        body { background-color: #f8fafc; }
         
         /* Mapas */
         #main-map { min-height: 300px; width: 100%; border-radius: 0.75rem; z-index: 1; }
@@ -125,7 +122,7 @@ import '../styles/tailwind.css';
         .card-hover:hover { transform: translateY(-3px); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1); }
         
         /* Leaflet Font Fix */
-        .leaflet-container { font-family: 'Inter', sans-serif; background: #f2efe9; }
+        .leaflet-container { font-family: inherit; background: #f2efe9; }
         .leaflet-popup-content-wrapper { border-radius: 12px; box-shadow: 0 10px 25px -5px rgba(0,0,0,.15); }
         .leaflet-popup-content { margin: 8px; }
         .leaflet-popup-content p { margin: 0; } /* Leaflet agrega márgenes grandes a los párrafos */ /* MARGEN REDUCIDO PARA OCUPAR MENOS VOLUMEN */
@@ -143,48 +140,50 @@ import '../styles/tailwind.css';
 </head>
 <body class="text-slate-700">
 
-    <nav class="bg-white/80 backdrop-blur-md shadow-sm p-4 sticky top-0 z-40 border-b border-slate-100">
-        <div class="container mx-auto flex justify-between items-center">
-            <div class="flex items-center gap-3">
+    <nav class="bg-white/80 backdrop-blur-md shadow-sm px-4 py-3 sticky top-0 z-40 border-b border-slate-100">
+        <div class="container mx-auto flex justify-between items-center gap-3">
+            <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
                 <div class="bg-gradient-to-br from-green-400 to-green-600 p-2 rounded-lg shadow-lg text-white">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
                     </svg>
                 </div>
                 <div>
-                    <a href="#" class="text-2xl font-bold text-slate-800 tracking-tight" onclick="window.location.reload()">EvCar</a>
-                    <span id="user-display-name" class="block text-xs font-medium text-green-600 hidden"></span>
+                    <a href="/" class="text-2xl font-bold text-slate-800 tracking-tight">EvCar</a>
+                    <span id="user-display-name" class="block text-xs font-medium text-green-700 hidden max-w-[80px] sm:max-w-xs truncate"></span>
                 </div>
             </div>
             
-            <div id="nav-buttons" class="flex items-center gap-3 text-sm font-medium"></div>
+            <div id="nav-buttons" class="flex flex-wrap items-center justify-end gap-x-1 sm:gap-x-2 gap-y-1 text-sm font-medium min-w-0">
+                <button onclick="openModal('modal-login')" class="text-slate-600 hover:text-slate-900 font-semibold px-2 py-2 text-sm">Ingresar</button>
+                <button onclick="openModal('modal-register')" class="bg-green-600 text-white px-4 py-2 rounded-lg font-bold hover:bg-green-700 transition shadow-md text-sm">Registro</button>
+            </div>
         </div>
     </nav>
 
-    <header class="bg-slate-900 text-white text-center py-10 px-4 relative overflow-hidden">
-        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20"></div>
-        <div class="absolute inset-0 bg-gradient-to-b from-transparent to-slate-900/80"></div>
+    <header class="bg-slate-900 text-white text-center pt-8 pb-12 sm:pt-12 sm:pb-14 px-4 relative overflow-hidden">
+        <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(ellipse 80% 70% at 50% 0%, rgba(34,197,94,.22), transparent 70%)"></div>
         
         <div class="relative z-10 max-w-3xl mx-auto">
             <h1 class="text-4xl md:text-5xl font-extrabold mb-3 tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-green-300 to-white">Carga sin límites</h1>
-            <p class="text-lg md:text-xl text-slate-300 mb-6 font-light">EvCarga Ecuador: cargadores para carros eléctricos, red colaborativa de puntos de carga y electrolineras.</p>
+            <p class="text-base sm:text-lg md:text-xl text-slate-300 mb-6 font-light max-w-2xl mx-auto">EvCarga Ecuador: cargadores para carros eléctricos, red colaborativa de puntos de carga y electrolineras.</p>
             
-            <div class="bg-white/10 backdrop-blur-sm p-2 rounded-2xl border border-white/10 shadow-2xl flex w-full max-w-lg mx-auto mb-6 transform transition hover:scale-[1.01]">
-                <input type="text" id="city-search" placeholder="Escribir ciudad o punto de referencia" class="flex-grow p-3 bg-transparent text-white outline-none placeholder-slate-400 min-w-0" oninput="filterChargers()" onkeydown="if(event.key==='Enter'){event.preventDefault();runSearch()}" enterkeyhint="search">
-                <button onclick="runSearch()" class="bg-green-500 hover:bg-green-400 text-slate-900 px-4 sm:px-6 py-2 rounded-xl font-bold transition shadow-lg shrink-0 ml-2">
+            <div class="bg-white/10 backdrop-blur-sm p-1.5 rounded-2xl border border-white/15 shadow-2xl flex w-full max-w-lg mx-auto mb-5 transition focus-within:ring-2 focus-within:ring-green-400/70">
+                <input type="text" id="city-search" placeholder="Ciudad, sector o lugar" aria-label="Buscar cargadores por ciudad o lugar" autocomplete="off" class="flex-grow px-3 py-2.5 bg-transparent text-white text-base outline-none placeholder-slate-400 min-w-0" oninput="filterChargers()" onkeydown="if(event.key==='Enter'){event.preventDefault();runSearch()}" enterkeyhint="search">
+                <button onclick="runSearch()" class="bg-green-500 hover:bg-green-400 text-slate-900 px-5 sm:px-6 py-2.5 rounded-xl font-bold transition shadow-lg shrink-0 ml-1.5">
                     Buscar
                 </button>
             </div>
 
-            <div class="grid grid-cols-2 sm:flex sm:flex-row gap-2 sm:gap-3 justify-center items-center max-w-md sm:max-w-none mx-auto">
-                <button onclick="openMainMap()" class="bg-white text-slate-900 px-3 sm:px-6 py-2 sm:py-2.5 text-sm sm:text-base rounded-xl font-bold shadow-lg hover:bg-slate-50 transition flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto justify-center ring-1 ring-slate-200">
+            <div class="grid grid-cols-2 sm:flex sm:flex-row gap-2.5 sm:gap-3 justify-center items-center max-w-md sm:max-w-none mx-auto">
+                <button onclick="openMainMap()" class="bg-white text-slate-900 px-3 sm:px-6 py-2.5 min-h-[44px] text-sm sm:text-base rounded-xl font-bold shadow-lg hover:bg-slate-50 transition flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto justify-center ring-1 ring-slate-200">
                     🗺️ Abrir Mapa
                 </button>
-                <a href="/entorno.html" class="bg-gradient-to-r from-blue-700 to-indigo-800 text-white px-3 sm:px-6 py-2 sm:py-2.5 text-sm sm:text-base rounded-xl font-semibold shadow-lg shadow-blue-900/40 ring-1 ring-blue-300/40 hover:from-blue-600 hover:to-indigo-700 transition flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto justify-center">
+                <a href="/entorno.html" class="bg-gradient-to-r from-blue-700 to-indigo-800 text-white px-3 sm:px-6 py-2.5 min-h-[44px] text-sm sm:text-base rounded-xl font-semibold shadow-lg shadow-blue-900/40 ring-1 ring-blue-300/40 hover:from-blue-600 hover:to-indigo-700 transition flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto justify-center">
                     🧰 Comunidad EV
                 </a>
-                <button id="btn-offer-hero" onclick="startOffer()" class="col-span-2 flex bg-yellow-400 text-yellow-900 px-3 sm:px-6 py-2 sm:py-2.5 text-sm sm:text-base rounded-xl font-bold shadow-lg hover:bg-yellow-300 transition items-center gap-1.5 sm:gap-2 w-full sm:w-auto justify-center border border-yellow-500/30">
-                    ⚡ Ofrecer Cargador
+                <button id="btn-offer-hero" onclick="startOffer()" class="col-span-2 flex bg-yellow-400 text-yellow-900 px-3 sm:px-6 py-2.5 min-h-[44px] text-sm sm:text-base rounded-xl font-bold shadow-lg hover:bg-yellow-300 transition items-center gap-1.5 sm:gap-2 w-full sm:w-auto justify-center border border-yellow-500/30">
+                    🔌 Ofrecer Cargador
                 </button>
             </div>
         </div>
@@ -194,32 +193,32 @@ import '../styles/tailwind.css';
     <section id="fixed-ads" class="container mx-auto px-4 mt-10 mb-2 hidden" aria-label="Anuncios"></section>
 
     <div class="container mx-auto -mt-6 px-4 mb-8 relative z-20">
-        <div id="results-section" class="bg-white rounded-2xl p-6 shadow-xl border border-green-500">
+        <div id="results-section" class="bg-white rounded-2xl p-4 sm:p-6 shadow-xl border border-green-500">
             <div class="mb-4 border-b border-slate-100 pb-4 space-y-3">
                 <div class="flex items-baseline justify-between gap-2">
-                    <h3 id="list-title" class="text-lg sm:text-xl font-bold text-slate-800 leading-tight break-words">Disponibles</h3>
-                    <button id="btn-clear-search" onclick="clearSearch()" class="hidden text-xs font-semibold text-green-700 hover:underline shrink-0">✕ Ver todos</button>
+                    <h2 id="list-title" class="text-lg sm:text-xl font-bold text-slate-800 leading-tight break-words">Disponibles</h2>
+                    <button id="btn-clear-search" onclick="clearSearch()" class="hidden text-xs font-semibold text-green-700 hover:underline shrink-0 px-2 py-1.5 -my-1.5 -mr-2">✕ Ver todos</button>
                 </div>
                 <!-- Filtros: ciudad, potencia y tipo de conector -->
                 <div class="grid grid-cols-3 gap-2">
-                    <select id="f-city" onchange="filterChargers()" aria-label="Filtrar por ciudad" class="w-full min-w-0 bg-slate-50 border border-slate-200 rounded-lg px-2 py-2 text-sm text-slate-700 outline-none focus:ring-2 focus:ring-green-500"><option value="">Ciudad</option></select>
-                    <select id="f-power" onchange="filterChargers()" aria-label="Filtrar por potencia" class="w-full min-w-0 bg-slate-50 border border-slate-200 rounded-lg px-2 py-2 text-sm text-slate-700 outline-none focus:ring-2 focus:ring-green-500"><option value="">Potencia</option></select>
-                    <select id="f-type" onchange="filterChargers()" aria-label="Filtrar por tipo de conector" class="w-full min-w-0 bg-slate-50 border border-slate-200 rounded-lg px-2 py-2 text-sm text-slate-700 outline-none focus:ring-2 focus:ring-green-500"><option value="">Tipo</option></select>
+                    <select id="f-city" onchange="filterChargers()" aria-label="Filtrar por ciudad" class="w-full min-w-0 bg-slate-50 border border-slate-200 rounded-lg px-2 py-2.5 text-sm text-slate-700 outline-none focus:ring-2 focus:ring-green-500"><option value="">Ciudad</option></select>
+                    <select id="f-power" onchange="filterChargers()" aria-label="Filtrar por potencia" class="w-full min-w-0 bg-slate-50 border border-slate-200 rounded-lg px-2 py-2.5 text-sm text-slate-700 outline-none focus:ring-2 focus:ring-green-500"><option value="">Potencia</option></select>
+                    <select id="f-type" onchange="filterChargers()" aria-label="Filtrar por tipo de conector" class="w-full min-w-0 bg-slate-50 border border-slate-200 rounded-lg px-2 py-2.5 text-sm text-slate-700 outline-none focus:ring-2 focus:ring-green-500"><option value="">Tipo</option></select>
                 </div>
-                <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
-                    <input type="checkbox" class="toggle-colombia w-4 h-4" onchange="setIncludeColombia(this.checked)"> 🇨🇴 Incluir cargadores de Colombia
+                <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none py-1">
+                    <input type="checkbox" class="toggle-colombia w-4 h-4 accent-green-600" onchange="setIncludeColombia(this.checked)"> 🇨🇴 Incluir cargadores de Colombia
                 </label>
             </div>
             
-            <div id="chargers-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <div class="bg-slate-50 h-48 rounded-xl animate-pulse"></div>
-                <div class="bg-slate-50 h-48 rounded-xl animate-pulse"></div>
-                <div class="bg-slate-50 h-48 rounded-xl animate-pulse"></div>
+            <div id="chargers-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5">
+                <div class="bg-slate-100 h-44 rounded-xl animate-pulse"></div>
+                <div class="bg-slate-100 h-44 rounded-xl animate-pulse"></div>
+                <div class="bg-slate-100 h-44 rounded-xl animate-pulse"></div>
             </div>
 
-            <div id="load-more-container" class="mt-8 text-center hidden">
-                <button onclick="loadMore()" class="bg-white text-slate-600 border border-slate-300 px-6 py-3 rounded-full font-bold hover:bg-slate-50 hover:text-green-600 transition shadow-sm flex items-center gap-2 mx-auto">
-                    ⬇️ Ver más cargadores
+            <div id="load-more-container" class="mt-6 text-center hidden">
+                <button onclick="loadMore()" class="bg-white text-slate-700 border border-slate-300 px-6 py-2.5 rounded-full text-sm font-bold hover:bg-slate-50 hover:text-green-700 hover:border-green-500 transition shadow-sm flex items-center gap-2 mx-auto">
+                    Ver más cargadores ↓
                 </button>
             </div>
         </div>
@@ -233,46 +232,47 @@ import '../styles/tailwind.css';
                     <span class="bg-white/20 p-1 rounded">⚡</span>
                     <span id="detail-title">Detalle</span>
                 </h2>
-                <button onclick="closeModal('modal-detail')" class="text-slate-400 hover:text-white transition">✕</button>
+                <button onclick="closeModal('modal-detail')" class="text-slate-300 hover:text-white transition w-9 h-9 -mr-2 flex items-center justify-center rounded-full hover:bg-white/10" aria-label="Cerrar">✕</button>
             </div>
             
-            <div class="p-6 overflow-y-auto custom-scroll text-slate-600 space-y-6">
+            <div class="p-5 sm:p-6 overflow-y-auto custom-scroll text-slate-600 space-y-5">
                 <div id="detail-status-banner" class="text-center p-3 rounded-lg font-bold text-sm shadow-sm"></div>
                 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
                     <div class="space-y-4">
                         <div>
-                            <p class="text-xs text-slate-400 uppercase font-bold tracking-wider mb-1">Ubicación</p>
+                            <p class="text-xs text-slate-500 uppercase font-bold tracking-wider mb-1">Ubicación</p>
                             <p class="text-xl font-bold text-slate-800" id="detail-city"></p>
                             <p class="text-sm text-slate-500" id="detail-address"></p>
                         </div>
 
                         <div>
-                            <p class="text-xs text-slate-400 uppercase font-bold tracking-wider mb-2">Tarifas</p>
-                            <div class="flex gap-3">
+                            <p class="text-xs text-slate-500 uppercase font-bold tracking-wider mb-2">Tarifas</p>
+                            <p id="detail-no-prices" class="hidden text-sm text-slate-600">Tarifa no registrada: consulta en el lugar.</p>
+                            <div id="detail-prices" class="flex gap-3">
                                 <div class="bg-blue-50 px-4 py-2 rounded-lg border border-blue-100">
-                                    <span class="block text-[10px] uppercase text-blue-500 font-bold">Energía</span>
+                                    <span class="block text-[10px] uppercase text-blue-700 font-bold">Energía</span>
                                     <span class="font-bold text-blue-700 text-lg" id="detail-price-kwh"></span>
                                 </div>
                                 <div class="bg-orange-50 px-4 py-2 rounded-lg border border-orange-100">
-                                    <span class="block text-[10px] uppercase text-orange-500 font-bold">Parqueo</span>
+                                    <span class="block text-[10px] uppercase text-orange-700 font-bold">Parqueo</span>
                                     <span class="font-bold text-orange-700 text-lg" id="detail-price-parking"></span>
                                 </div>
                             </div>
                         </div>
 
                         <ul class="text-sm space-y-2 bg-slate-50 p-3 rounded-lg border border-slate-100">
-                            <li class="flex justify-between"><span>Tipo:</span> <strong class="text-slate-800 text-right" id="detail-type"></strong></li>
-                            <li class="flex justify-between"><span>Potencia:</span> <strong class="text-slate-800" id="detail-power"></strong></li>
-                            <li class="flex justify-between"><span>Lugar:</span> <strong class="text-slate-800" id="detail-parking-type"></strong></li>
+                            <li class="flex justify-between gap-3"><span>Tipo:</span> <strong class="text-slate-800 text-right" id="detail-type"></strong></li>
+                            <li class="flex justify-between gap-3"><span>Potencia:</span> <strong class="text-slate-800 text-right" id="detail-power"></strong></li>
+                            <li class="flex justify-between gap-3"><span>Lugar:</span> <strong class="text-slate-800 text-right" id="detail-parking-type"></strong></li>
                         </ul>
                     </div>
                     
                     <div class="flex flex-col h-full">
-                        <p class="text-xs text-slate-400 uppercase font-bold tracking-wider mb-1">Horario</p>
+                        <p class="text-xs text-slate-500 uppercase font-bold tracking-wider mb-1">Horario</p>
                         <p class="text-sm font-medium mb-4 text-slate-800" id="detail-schedule"></p>
                         
-                        <p class="text-xs text-slate-400 uppercase font-bold tracking-wider mb-1">Ubicación Exacta</p>
+                        <p class="text-xs text-slate-500 uppercase font-bold tracking-wider mb-1">Ubicación exacta</p>
                         <div id="detail-map" class="flex-grow border border-slate-200 shadow-inner rounded-lg"></div>
                         
                         <div id="detail-action-buttons" class="mt-4 space-y-2"></div>
@@ -294,9 +294,9 @@ import '../styles/tailwind.css';
                 <label class="flex items-center gap-1.5 mt-1.5 px-1 text-[11px] text-slate-600 cursor-pointer select-none">
                     <input type="checkbox" class="toggle-colombia w-3.5 h-3.5" onchange="setIncludeColombia(this.checked)"> 🇨🇴 Incluir Colombia
                 </label>
-                <div class="flex gap-3 mt-1.5 text-[10px] text-slate-500 px-1">
-                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-green-600"></span>Disponible</span>
-                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>Carga rápida (50+ kW)</span>
+                <div class="flex flex-wrap gap-x-3 gap-y-0.5 mt-1.5 text-[10px] text-slate-600 px-1 whitespace-nowrap">
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#16a34a]"></span>Disponible</span>
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>Rápida (50+ kW)</span>
                     <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-600"></span>Ocupado</span>
                     <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>No sirve</span>
                 </div>
@@ -346,7 +346,7 @@ import '../styles/tailwind.css';
             <h2 class="text-2xl font-bold mb-6 text-slate-800">Bienvenido</h2>
             <form id="form-login" class="space-y-4">
                 <input type="email" id="login-email" placeholder="Correo electrónico" class="w-full bg-slate-50 border border-slate-200 p-3 rounded-lg focus:ring-2 focus:ring-slate-500 outline-none" required>
-                <input type="password" id="login-pin" placeholder="PIN (4 dígitos)" class="w-full bg-slate-50 border border-slate-200 p-3 rounded-lg focus:ring-2 focus:ring-slate-500 outline-none text-center tracking-[0.5em] text-xl" required inputmode="numeric" pattern="\d{4}" minlength="4">
+                <input type="password" id="login-pin" placeholder="PIN (4 dígitos)" class="w-full bg-slate-50 border border-slate-200 p-3 rounded-lg focus:ring-2 focus:ring-slate-500 outline-none text-center tracking-[0.5em] text-xl placeholder:tracking-normal placeholder:text-base" required inputmode="numeric" pattern="\d{4}" minlength="4">
                 <button type="submit" id="btn-login-submit" class="w-full bg-slate-900 text-white py-3 rounded-lg font-bold hover:bg-black transition shadow-lg">Iniciar Sesión</button>
             </form>
             <div class="flex items-center gap-3 my-4 text-xs text-slate-400"><span class="flex-1 h-px bg-slate-200"></span>o<span class="flex-1 h-px bg-slate-200"></span></div>
@@ -368,22 +368,22 @@ import '../styles/tailwind.css';
             <form id="form-offer" class="space-y-2.5">
                 <div id="offer-phone-wrap" class="hidden bg-yellow-50 border border-yellow-200 rounded-lg p-2.5">
                     <label class="block text-xs font-bold text-yellow-800 uppercase mb-0.5">Tu celular de contacto</label>
-                    <input type="tel" id="offer-phone" placeholder="Ej: 0991234567" maxlength="20" class="w-full border border-yellow-200 bg-white px-3 py-2 text-sm rounded-lg">
+                    <input type="tel" id="offer-phone" placeholder="Ej: 0991234567" maxlength="20" class="w-full border border-yellow-200 bg-white px-3 py-2 text-base sm:text-sm rounded-lg">
                     <p class="text-[10px] text-yellow-700 mt-1">Se mostrará a usuarios registrados que necesiten cargar.</p>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-400 uppercase mb-0.5">Título del anuncio</label>
-                    <input type="text" id="offer-title" placeholder="Ej: Cargador Rápido Centro" class="w-full border border-slate-200 bg-slate-50 px-3 py-2 text-sm rounded-lg focus:border-green-500 outline-none transition" required maxlength="120">
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-0.5">Título del anuncio</label>
+                    <input type="text" id="offer-title" placeholder="Ej: Cargador Rápido Centro" class="w-full border border-slate-200 bg-slate-50 px-3 py-2 text-base sm:text-sm rounded-lg focus:border-green-500 outline-none transition" required maxlength="120">
                 </div>
                 
                 <div class="grid grid-cols-2 gap-2.5">
                     <div>
-                        <label class="block text-xs font-bold text-slate-400 uppercase mb-0.5">Ciudad</label>
-                        <input type="text" id="offer-city" list="ec-places" autocomplete="off" placeholder="Escribe y elige" class="w-full border border-slate-200 bg-slate-50 px-3 py-2 text-sm rounded-lg" required maxlength="80">
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-0.5">Ciudad</label>
+                        <input type="text" id="offer-city" list="ec-places" autocomplete="off" placeholder="Escribe y elige" class="w-full border border-slate-200 bg-slate-50 px-3 py-2 text-base sm:text-sm rounded-lg" required maxlength="80">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-400 uppercase mb-0.5">Dirección</label>
-                        <input type="text" id="offer-address" class="w-full border border-slate-200 bg-slate-50 px-3 py-2 text-sm rounded-lg" required maxlength="160">
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-0.5">Dirección</label>
+                        <input type="text" id="offer-address" class="w-full border border-slate-200 bg-slate-50 px-3 py-2 text-base sm:text-sm rounded-lg" required maxlength="160">
                     </div>
                 </div>
 
@@ -403,39 +403,39 @@ import '../styles/tailwind.css';
 
                 <div class="grid grid-cols-2 gap-2.5">
                     <div>
-                        <label class="block text-xs font-bold text-slate-400 uppercase mb-0.5">Tipo Conector</label>
-                        <select id="offer-type" class="w-full border border-slate-200 px-3 py-2 text-sm rounded-lg bg-white"><option>Tipo 1</option><option>Tipo 2</option><option>Toma 220v</option><option>Toma 110v</option><option>GBT</option></select>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-0.5">Tipo Conector</label>
+                        <select id="offer-type" class="w-full border border-slate-200 px-3 py-2 text-base sm:text-sm rounded-lg bg-white"><option>Tipo 1</option><option>Tipo 2</option><option>Toma 220v</option><option>Toma 110v</option><option>GBT</option></select>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-400 uppercase mb-0.5">Potencia</label>
-                        <select id="offer-power" class="w-full border border-slate-200 px-3 py-2 text-sm rounded-lg bg-white"><option>3.7 KW</option><option>7 KW</option><option>15 KW</option><option>50 KW</option><option>60 KW</option><option>90 KW</option></select>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-0.5">Potencia</label>
+                        <select id="offer-power" class="w-full border border-slate-200 px-3 py-2 text-base sm:text-sm rounded-lg bg-white"><option>3.7 KW</option><option>7 KW</option><option>15 KW</option><option>50 KW</option><option>60 KW</option><option>90 KW</option></select>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2.5">
                     <div>
-                        <label class="block text-xs font-bold text-slate-400 uppercase mb-0.5">Precio / KWH (opcional)</label>
-                        <input type="number" step="0.01" min="0" id="offer-price-kwh" placeholder="Dejar vacío si es gratis" class="w-full border border-slate-200 bg-slate-50 px-3 py-2 text-sm rounded-lg">
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-0.5">Precio / KWH (opcional)</label>
+                        <input type="number" step="0.01" min="0" id="offer-price-kwh" placeholder="Vacío = gratis" class="w-full border border-slate-200 bg-slate-50 px-3 py-2 text-base sm:text-sm rounded-lg">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-400 uppercase mb-0.5">Precio / Hora Parqueo (opcional)</label>
-                        <input type="number" step="0.01" min="0" id="offer-price-parking" placeholder="Dejar vacío si es gratis" class="w-full border border-slate-200 bg-slate-50 px-3 py-2 text-sm rounded-lg">
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-0.5">Precio / Hora Parqueo (opcional)</label>
+                        <input type="number" step="0.01" min="0" id="offer-price-parking" placeholder="Vacío = gratis" class="w-full border border-slate-200 bg-slate-50 px-3 py-2 text-base sm:text-sm rounded-lg">
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-400 uppercase mb-0.5">Tipo Parqueadero</label>
-                    <select id="offer-parking-type" class="w-full border border-slate-200 px-3 py-2 text-sm rounded-lg bg-white"><option value="">No especificado</option><option>Cubierto</option><option>Cubierto (Reja)</option><option>Intemperie</option><option>Intemperie (Reja)</option></select>
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-0.5">Tipo Parqueadero</label>
+                    <select id="offer-parking-type" class="w-full border border-slate-200 px-3 py-2 text-base sm:text-sm rounded-lg bg-white"><option value="">No especificado</option><option>Cubierto</option><option>Cubierto (Reja)</option><option>Intemperie</option><option>Intemperie (Reja)</option></select>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-400 uppercase mb-0.5">Horario Disponible</label>
-                    <input type="text" id="offer-schedule" placeholder="Ej: Lun-Vie 8am-6pm" class="w-full border border-slate-200 bg-slate-50 px-3 py-2 text-sm rounded-lg" required maxlength="120">
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-0.5">Horario Disponible</label>
+                    <input type="text" id="offer-schedule" placeholder="Ej: Lun-Vie 8am-6pm" class="w-full border border-slate-200 bg-slate-50 px-3 py-2 text-base sm:text-sm rounded-lg" required maxlength="120">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-400 uppercase mb-0.5">Link de Google Maps (opcional)</label>
-                    <input type="url" id="offer-link" placeholder="https://maps.app.goo.gl/..." class="w-full border border-slate-200 bg-slate-50 px-3 py-2 text-sm rounded-lg">
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-0.5">Link de Google Maps (opcional)</label>
+                    <input type="url" id="offer-link" placeholder="https://maps.app.goo.gl/..." class="w-full border border-slate-200 bg-slate-50 px-3 py-2 text-base sm:text-sm rounded-lg">
                 </div>
 
                 <button type="submit" id="btn-offer-submit" class="w-full bg-yellow-400 text-yellow-900 py-2.5 rounded-lg font-bold hover:bg-yellow-300 transition shadow-lg mt-1">PUBLICAR CARGADOR</button>
@@ -457,7 +457,7 @@ import '../styles/tailwind.css';
             <!-- Buscar: Google (hasta 50 búsquedas al día) y, si no hay cupo, OpenStreetMap -->
             <form class="mb-3" onsubmit="event.preventDefault(); searchPickerLocation()">
                 <div class="flex gap-2">
-                    <input type="search" id="picker-search" placeholder="Escribir ciudad o punto de referencia" autocomplete="off" enterkeyhint="search" maxlength="120" class="flex-grow min-w-0 border border-slate-200 bg-slate-50 px-3 py-2.5 rounded-lg text-base sm:text-sm outline-none focus:ring-2 focus:ring-green-500">
+                    <input type="search" id="picker-search" placeholder="Ciudad, calle o lugar" aria-label="Buscar ciudad o punto de referencia" autocomplete="off" enterkeyhint="search" maxlength="120" class="flex-grow min-w-0 border border-slate-200 bg-slate-50 px-3 py-2.5 rounded-lg text-base sm:text-sm outline-none focus:ring-2 focus:ring-green-500">
                     <button type="submit" id="picker-search-btn" class="bg-slate-800 text-white px-4 rounded-lg text-sm font-bold hover:bg-slate-700 transition shrink-0">Buscar</button>
                 </div>
                 <div id="picker-results" class="hidden mt-2 bg-white border border-slate-200 rounded-lg shadow-sm max-h-48 overflow-y-auto divide-y divide-slate-100"></div>
@@ -558,7 +558,7 @@ import '../styles/tailwind.css';
 
     <!-- Contenido SEO -->
     <section class="container mx-auto px-4 mb-12" id="info">
-        <div class="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-slate-100 grid md:grid-cols-2 gap-8 text-sm leading-relaxed">
+        <div class="bg-white rounded-2xl p-5 sm:p-6 md:p-8 shadow-sm border border-slate-200 grid md:grid-cols-2 gap-6 md:gap-8 text-sm leading-relaxed">
             <article>
                 <h2 class="text-xl font-bold text-slate-800 mb-3">Cargadores para carros eléctricos en Ecuador</h2>
                 <p class="mb-3"><strong>EvCarga Ecuador</strong> (EvCar) es el mapa colaborativo de <strong>cargadores para carros eléctricos</strong> y <strong>electrolineras en Ecuador</strong>. Encuentra puntos de carga para tu auto eléctrico en Quito, Guayaquil, Cuenca, Manta, Machala, Santo Domingo, Salinas, Esmeraldas y en las principales vías del país.</p>
@@ -571,10 +571,10 @@ import '../styles/tailwind.css';
             </article>
             <div class="md:col-span-2">
                 <h2 class="text-xl font-bold text-slate-800 mb-3">Preguntas frecuentes</h2>
-                <details class="border-b border-slate-100 py-2"><summary class="font-semibold text-slate-800 cursor-pointer">¿Dónde encuentro cargadores para carros eléctricos en Ecuador?</summary><p class="mt-2">Usa el buscador o el mapa de EvCar: muestra cargadores y electrolineras con potencia, conector, horario y precio en todo Ecuador.</p></details>
-                <details class="border-b border-slate-100 py-2"><summary class="font-semibold text-slate-800 cursor-pointer">¿Cuánto cuesta la instalación de un cargador para carro eléctrico?</summary><p class="mt-2">Desde $20 USD, según el tipo de cargador y la instalación eléctrica. Escríbenos por WhatsApp al +593 98 040 7829 para una cotización.</p></details>
-                <details class="border-b border-slate-100 py-2"><summary class="font-semibold text-slate-800 cursor-pointer">¿Qué tipos de conectores de carga hay en Ecuador?</summary><p class="mt-2">Tipo 2, Tipo 1, CCS2, CHAdeMO, GB/T y tomacorrientes de 220V 32A. Cada punto en EvCar indica su conector y potencia.</p></details>
-                <details class="py-2"><summary class="font-semibold text-slate-800 cursor-pointer">¿Puedo publicar mi cargador?</summary><p class="mt-2">Sí. Crea tu cuenta gratis, también con Google, y publica tu punto de carga con ubicación, potencia, precio y horario.</p></details>
+                <details class="border-b border-slate-100"><summary class="font-semibold text-slate-800 cursor-pointer py-2.5">¿Dónde encuentro cargadores para carros eléctricos en Ecuador?</summary><p class="pb-3 text-slate-600">Usa el buscador o el mapa de EvCar: muestra cargadores y electrolineras con potencia, conector, horario y precio en todo Ecuador.</p></details>
+                <details class="border-b border-slate-100"><summary class="font-semibold text-slate-800 cursor-pointer py-2.5">¿Cuánto cuesta la instalación de un cargador para carro eléctrico?</summary><p class="pb-3 text-slate-600">Desde $20 USD, según el tipo de cargador y la instalación eléctrica. Escríbenos por WhatsApp al +593 98 040 7829 para una cotización.</p></details>
+                <details class="border-b border-slate-100"><summary class="font-semibold text-slate-800 cursor-pointer py-2.5">¿Qué tipos de conectores de carga hay en Ecuador?</summary><p class="pb-3 text-slate-600">Tipo 2, Tipo 1, CCS2, CHAdeMO, GB/T y tomacorrientes de 220V 32A. Cada punto en EvCar indica su conector y potencia.</p></details>
+                <details><summary class="font-semibold text-slate-800 cursor-pointer py-2.5">¿Puedo publicar mi cargador?</summary><p class="pb-3 text-slate-600">Sí. Crea tu cuenta gratis, también con Google, y publica tu punto de carga con ubicación, potencia, precio y horario.</p></details>
             </div>
         </div>
     </section>
@@ -584,14 +584,17 @@ import '../styles/tailwind.css';
         <h2 class="text-lg font-bold text-slate-800 mb-3">Cargadores por ciudad</h2>
         <div class="flex flex-wrap gap-2">
             {cities.map((c) => (
-                <a href={`/cargadores/${c.slug}.html`} class="bg-white border border-slate-200 rounded-full px-4 py-1.5 text-sm hover:border-green-500 hover:text-green-700">Cargadores en {c.name}</a>
+                <a href={`/cargadores/${c.slug}.html`} title={`Cargadores para carros eléctricos en ${c.name}`} class="bg-white border border-slate-200 rounded-full px-3.5 sm:px-4 py-2 sm:py-1.5 text-sm hover:border-green-500 hover:text-green-700 transition"><span class="hidden sm:inline">Cargadores en </span>{c.name}</a>
             ))}
-            <a href="/cargadores.html" class="bg-green-50 border border-green-200 text-green-700 rounded-full px-4 py-1.5 text-sm font-bold hover:bg-green-100">Ver todas las ciudades →</a>
+            <a href="/cargadores.html" class="bg-green-50 border border-green-200 text-green-700 rounded-full px-3.5 sm:px-4 py-2 sm:py-1.5 text-sm font-bold hover:bg-green-100 transition">Ver todas las ciudades →</a>
         </div>
     </section>
 
-    <footer class="bg-slate-900 text-slate-400 text-xs text-center py-6 px-4">
-        <p>© EvCarga Ecuador · Cargadores para carros eléctricos e instalación de cargadores en Ecuador · <a href="https://wa.me/593980407829" class="text-green-400 hover:underline" target="_blank" rel="noopener">WhatsApp +593 98 040 7829</a> · <a href="privacidad.html" class="text-green-400 hover:underline">Privacidad y Términos</a></p>
+    <footer class="bg-slate-900 text-slate-400 text-xs px-4 pt-8 pb-24 sm:pb-8">
+        <div class="container mx-auto flex flex-col md:flex-row md:justify-between items-center gap-3 text-center md:text-left">
+            <p>© EvCarga Ecuador · Cargadores para carros eléctricos e instalación de cargadores en Ecuador</p>
+            <p class="flex flex-wrap justify-center gap-x-5 gap-y-2"><a href="https://wa.me/593980407829" class="text-green-400 hover:underline py-1" target="_blank" rel="noopener">WhatsApp +593 98 040 7829</a><a href="/entorno.html" class="text-green-400 hover:underline py-1">Comunidad EV</a><a href="/privacidad.html" class="text-green-400 hover:underline py-1">Privacidad y Términos</a></p>
+        </div>
     </footer>
 
     <!-- Anuncio flotante (se activa/desactiva desde admin.html) -->
@@ -613,12 +616,10 @@ import '../styles/tailwind.css';
         </div>
     </div>
 
-    <a href="https://wa.me/593980407829?text=Hola,%20quiero%20hacer%20una%20pregunta" 
-       target="_blank" 
-       class="float-btn fixed bottom-5 right-5 z-[45] bg-green-500 hover:bg-green-600 text-white py-2 px-4 rounded-full shadow-xl flex items-center gap-3 border-2 border-white transition hover:scale-110 no-underline">
-       <div class="flex flex-col leading-none text-left">
-           <span class="text-[10px] font-light opacity-90 uppercase tracking-wide">Soporte</span>
-       </div>
+    <a href="https://wa.me/593980407829?text=Hola,%20quiero%20hacer%20una%20pregunta" target="_blank" rel="noopener" aria-label="Soporte por WhatsApp"
+       class="float-btn fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-[45] bg-green-600 hover:bg-green-700 text-white h-12 pl-3 pr-4 rounded-full shadow-xl flex items-center gap-2 border-2 border-white transition no-underline">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5 2.5 1 3 .8 3.6.8.6-.1 1.8-.7 2-1.5.3-.7.3-1.3.2-1.5-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4C2.7 15.6 2.2 13.8 2.2 12 2.2 6.6 6.6 2.2 12 2.2S21.8 6.6 21.8 12 17.4 21.8 12 21.8zM12 0C5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6c1.8 1 3.8 1.5 5.8 1.5 6.6 0 12-5.4 12-12S18.6 0 12 0z"/></svg>
+        <span class="text-sm font-bold">Soporte</span>
     </a>
 
 <script is:inline>
@@ -1006,7 +1007,6 @@ import '../styles/tailwind.css';
 
     async function updateUI() {
         const nav = document.getElementById('nav-buttons');
-        const btnHero = document.getElementById('btn-offer-hero');
         const nameDisplay = document.getElementById('user-display-name');
 
         if (currentUser) {
@@ -1018,18 +1018,18 @@ import '../styles/tailwind.css';
                 nameDisplay.classList.remove('hidden');
             }
             nav.innerHTML = `
-                ${data?.role === 'admin' ? '<a href="admin.html" class="text-slate-500 hover:text-green-600 font-medium transition mr-2 text-xs sm:text-sm">Admin</a>' : ''}
-                <button onclick="openConsent()" class="text-slate-500 hover:text-green-600 font-medium transition mr-2 text-xs sm:text-sm" title="Permisos para recibir información">🔔 Avisos</button>
-                <button onclick="openModal('modal-my-chargers');loadMyChargers()" class="text-slate-500 hover:text-green-600 font-medium transition mr-2 text-xs sm:text-sm">Mis Cargadores</button>
-                <button onclick="logout()" class="bg-slate-100 text-slate-700 px-4 py-2 rounded-lg text-xs sm:text-sm hover:bg-slate-200 font-bold transition">Salir</button>
+                ${data?.role === 'admin' ? '<a href="admin.html" class="text-slate-600 hover:text-green-700 font-medium transition px-1.5 py-1.5 text-xs sm:text-sm" title="Panel de administración" aria-label="Panel de administración">⚙️<span class="hidden sm:inline"> Admin</span></a>' : ''}
+                <button onclick="openConsent()" class="text-slate-600 hover:text-green-700 font-medium transition px-1.5 py-1.5 text-xs sm:text-sm" title="Permisos para recibir información" aria-label="Avisos">🔔<span class="hidden sm:inline"> Avisos</span></button>
+                <button onclick="openModal('modal-my-chargers');loadMyChargers()" class="text-slate-600 hover:text-green-700 font-medium transition px-1.5 py-1.5 text-xs sm:text-sm">Mis cargadores</button>
+                <button onclick="logout()" class="bg-slate-100 text-slate-700 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm hover:bg-slate-200 font-bold transition">Salir</button>
             `;
             // Google no entrega celular ni aceptación: se piden antes de continuar
             if (data && !data.terms_accepted_at) openCompleteProfile(data);
         } else {
             nameDisplay.classList.add('hidden');
             nav.innerHTML = `
-                <button onclick="openModal('modal-login')" class="text-slate-500 hover:text-slate-800 font-medium mr-2 text-xs sm:text-sm">Ingresar</button>
-                <button onclick="openModal('modal-register')" class="bg-green-600 text-white px-4 py-2 rounded-lg font-bold hover:bg-green-700 transition shadow-md text-xs sm:text-sm">Registro</button>
+                <button onclick="openModal('modal-login')" class="text-slate-600 hover:text-slate-900 font-semibold px-2 py-2 text-sm">Ingresar</button>
+                <button onclick="openModal('modal-register')" class="bg-green-600 text-white px-4 py-2 rounded-lg font-bold hover:bg-green-700 transition shadow-md text-sm">Registro</button>
             `;
 
         }
@@ -1119,45 +1119,42 @@ import '../styles/tailwind.css';
         visibleItems.forEach(c => {
             const isOccupied = c.status === 'OCUPADO';
             const isDown = c.status === 'NO DISPONIBLE';
-            let statusHTML = isDown
-                ? `<span class="inline-flex items-center bg-red-50 text-red-600 text-[10px] font-extrabold px-2 py-1 rounded-full border border-red-100 tracking-wide text-center">NO SIRVE POR EL MOMENTO</span>`
-                : isOccupied 
-                ? `<span class="inline-flex items-center bg-red-50 text-red-600 text-[10px] font-extrabold px-2 py-1 rounded-full border border-red-100 tracking-wide">OCUPADO</span>`
-                : `<span class="inline-flex items-center bg-green-50 text-green-600 text-[10px] font-extrabold px-2 py-1 rounded-full border border-green-100 tracking-wide">DISPONIBLE</span>`;
+            const badge = (txt, color) => `<span class="shrink-0 inline-flex items-center ${color} text-[10px] font-extrabold px-2 py-1 rounded-full border tracking-wide leading-none">${txt}</span>`;
+            const statusHTML = isDown ? badge('NO SIRVE', 'bg-slate-100 text-slate-600 border-slate-200')
+                : isOccupied ? badge('OCUPADO', 'bg-red-50 text-red-700 border-red-100')
+                : badge('DISPONIBLE', 'bg-green-50 text-green-700 border-green-100');
+            // Datos clave en etiquetas: solo los que existen (antes salía "N/D" en casi todas)
+            const chip = (icon, txt) => `<span class="inline-flex items-center gap-1 max-w-full bg-slate-50 border border-slate-200 text-slate-700 rounded-md px-2 py-1"><span aria-hidden="true">${icon}</span><span class="truncate">${escapeHtml(txt)}</span></span>`;
+            const price = parseFloat(c.price_kwh);
+            const chips = [
+                c.power ? chip('⚡', c.power) : '',
+                c.charger_type ? chip('🔌', c.charger_type) : '',
+                isNaN(price) ? '' : chip('💲', price === 0 ? 'Gratis' : `$${price.toFixed(2)}/kWh`),
+            ].join('');
 
             const card = document.createElement('div');
-            card.className = (isDown ? 'opacity-75 grayscale-[40%] ' : '') + 'bg-white rounded-xl shadow-sm border border-green-500 overflow-hidden card-hover transition duration-300 cursor-pointer flex flex-col h-full group hover:border-green-500';
+            card.className = (isDown ? 'opacity-75 ' : '') + 'bg-white rounded-xl shadow-sm border ' + (isDown ? 'border-slate-200' : isOccupied ? 'border-red-200' : 'border-green-200') + ' hover:border-green-500 overflow-hidden card-hover transition duration-300 cursor-pointer flex flex-col h-full group';
             card.onclick = (e) => {
-                if(e.target.tagName === 'A' || e.target.tagName === 'BUTTON') return;
+                if (e.target.closest('a, button')) return;
                 openDetailModal(c.id);
             };
 
             card.innerHTML = `
-                <div class="p-4 flex-grow relative">
-                    <div class="flex justify-between items-start mb-3">
-                        <h4 class="font-bold text-base text-slate-800 leading-tight truncate pr-2 group-hover:text-green-700 transition">${escapeHtml(c.title)}</h4>
+                <div class="p-4 flex-grow flex flex-col">
+                    <div class="flex justify-between items-start gap-2">
+                        <h3 class="font-bold text-[15px] text-slate-800 leading-snug line-clamp-2 group-hover:text-green-700 transition" title="${escapeHtml(c.title)}">${escapeHtml(c.title)}</h3>
                         ${statusHTML}
                     </div>
-                    <div class="flex items-center text-slate-500 text-xs mb-4">
-                        <span class="mr-1">📍</span> 
+                    <p class="flex items-center gap-1 text-slate-500 text-xs mt-1">
+                        <span aria-hidden="true">📍</span>
                         <span class="truncate font-medium">${escapeHtml(c.city)}${c.country === 'CO' ? ' · 🇨🇴 Colombia' : ''}</span>
-                    </div>
-                    
-                    <div class="grid grid-cols-2 gap-2 mb-0">
-                        <div class="bg-slate-50 p-2 rounded text-center border border-slate-100">
-                            <p class="text-[10px] text-slate-400 uppercase font-bold">Energía</p>
-                            <p class="font-bold text-slate-700">${formatPrice(c.price_kwh)}</p>
-                        </div>
-                        <div class="bg-slate-50 p-2 rounded text-center border border-slate-100">
-                            <p class="text-[10px] text-slate-400 uppercase font-bold">Potencia</p>
-                            <p class="font-bold text-slate-700 text-sm truncate" title="${escapeHtml(c.power || 'No especificada')}">${escapeHtml(c.power || 'N/D')}</p>
-                        </div>
-                    </div>
-                    ${mapsUrlFor(c) ? `<a href="${escapeHtml(mapsUrlFor(c))}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="mt-3 w-full flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 !text-white font-semibold text-xs py-2 rounded-lg transition shadow-sm">📍 Ir con Google Maps</a>` : ''}
+                    </p>
+                    ${chips ? `<div class="flex flex-wrap gap-1.5 text-xs mt-3">${chips}</div>` : ''}
+                    ${mapsUrlFor(c) ? `<div class="mt-auto pt-3"><a href="${escapeHtml(mapsUrlFor(c))}" target="_blank" rel="noopener" class="w-full flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 !text-white font-semibold text-sm py-2 rounded-lg transition shadow-sm">📍 Ir con Google Maps</a></div>` : ''}
                 </div>
-                <div class="bg-slate-50 px-3 py-2 border-t border-slate-100 flex justify-between items-center">
-                    <span class="text-xs font-bold text-slate-400 group-hover:text-green-600 transition">Ver detalles →</span>
-                    <button onclick="event.stopPropagation(); openReport(${c.id})" class="text-[11px] font-semibold text-amber-700 hover:underline">⚠️ Reportar novedad</button>
+                <div class="bg-slate-50 px-3 border-t border-slate-100 flex justify-between items-center">
+                    <span class="text-xs font-bold text-slate-500 group-hover:text-green-700 transition py-2.5">Ver detalles →</span>
+                    <button onclick="openReport(${c.id})" class="text-xs font-semibold text-amber-700 hover:underline py-2.5 pl-2">⚠️ Reportar novedad</button>
                 </div>
             `;
             container.appendChild(card);
@@ -1182,6 +1179,9 @@ import '../styles/tailwind.css';
         document.getElementById('detail-parking-type').innerText = c.parking_type || 'No especificado';
         document.getElementById('detail-price-kwh').innerText = formatPrice(c.price_kwh, '/kwh');
         document.getElementById('detail-price-parking').innerText = formatPrice(c.price_parking, '/h');
+        const sinTarifas = formatPrice(c.price_kwh) === 'N/D' && formatPrice(c.price_parking) === 'N/D';
+        document.getElementById('detail-prices').classList.toggle('hidden', sinTarifas);
+        document.getElementById('detail-no-prices').classList.toggle('hidden', !sinTarifas);
         document.getElementById('detail-schedule').innerText = c.schedule || 'No especificado';
 
         const banner = document.getElementById('detail-status-banner');

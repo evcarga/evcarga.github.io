@@ -102,22 +102,22 @@ const jsonLd = {
         <h2 class="text-xl font-bold text-slate-800 mb-3">Puntos de carga en {name}</h2>
         <div class="grid md:grid-cols-2 gap-4">
             {chargers.map((c) => (
-                <article class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+                <article class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex flex-col">
                     <h3 class="font-bold text-slate-800 leading-snug">{c.title}</h3>
                     {c.status === 'NO DISPONIBLE' && <p class="text-[11px] font-bold text-red-600 mt-0.5">⛔ No sirve por el momento</p>}
                     {c.address && <p class="text-xs text-slate-500 mt-0.5">{c.address}</p>}
-                    <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-sm mt-3">
-                        <dt class="text-slate-400">Conector</dt><dd class="text-slate-800">{c.charger_type || 'No especificado'}</dd>
-                        <dt class="text-slate-400">Potencia</dt><dd class="text-slate-800">{c.power || 'No especificado'}</dd>
-                        {c.schedule && <><dt class="text-slate-400">Horario</dt><dd class="text-slate-800">{c.schedule}</dd></>}
-                        <dt class="text-slate-400">Precio</dt><dd class="text-slate-800">{price(c.price_kwh, '/kWh')}</dd>
+                    <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm mt-3">
+                        <dt class="text-slate-500">Conector</dt><dd class="text-slate-800">{c.charger_type || 'No especificado'}</dd>
+                        <dt class="text-slate-500">Potencia</dt><dd class="text-slate-800">{c.power || 'No especificado'}</dd>
+                        {c.schedule && <><dt class="text-slate-500">Horario</dt><dd class="text-slate-800">{c.schedule}</dd></>}
+                        <dt class="text-slate-500">Precio</dt><dd class="text-slate-800">{price(c.price_kwh, '/kWh')}</dd>
                     </dl>
-                    {mapsLink(c) && <a href={mapsLink(c)} target="_blank" rel="noopener" class="inline-block mt-3 text-sm font-bold text-blue-600 hover:underline">📍 Ir con Google Maps</a>}
+                    {mapsLink(c) && <a href={mapsLink(c)} target="_blank" rel="noopener" class="self-start inline-flex items-center gap-1 mt-2 py-1.5 text-sm font-bold text-blue-700 hover:underline">📍 Ir con Google Maps</a>}
                 </article>
             ))}
         </div>
 
-        <section class="bg-white rounded-2xl p-6 border border-green-200 shadow-sm mt-8">
+        <section class="bg-white rounded-2xl p-5 sm:p-6 border border-green-200 shadow-sm mt-8">
             <h2 class="text-xl font-bold text-slate-800 mb-2">Instalación de cargadores para carros eléctricos en {name}</h2>
             <p class="text-sm leading-relaxed mb-4">¿Tienes un auto eléctrico en {lugar}? Instalamos tu cargador en casa, edificio o negocio <b>desde $20 USD</b>: wallbox Tipo 1 y Tipo 2, tomacorriente 220V 32A y adecuación de la instalación eléctrica.</p>
             <a href={whatsapp} target="_blank" rel="noopener" class="inline-flex bg-green-600 text-white px-5 py-2.5 rounded-lg font-bold hover:bg-green-700 shadow">Cotizar instalación por WhatsApp</a>
@@ -128,8 +128,8 @@ const jsonLd = {
                 <h2 class="text-xl font-bold text-slate-800 mb-3">Cargadores en ciudades cercanas a {name}</h2>
                 <div class="flex flex-wrap gap-2">
                     {nearby.map((c) => (
-                        <a href={`/cargadores/${c.slug}.html`} class="bg-white border border-slate-200 rounded-full px-4 py-2 text-sm hover:border-green-500 hover:text-green-700">
-                            {c.name} <span class="text-slate-400">· {c.chargers.length} · {Number.isFinite(c.dist) ? `${Math.round(c.dist)} km` : ''}</span>
+                        <a href={`/cargadores/${c.slug}.html`} class="bg-white border border-slate-200 rounded-full px-3.5 py-2 text-sm hover:border-green-500 hover:text-green-700 transition">
+                            {c.name} <span class="text-slate-500">· {c.chargers.length} · {Number.isFinite(c.dist) ? `${Math.round(c.dist)} km` : ''}</span>
                         </a>
                     ))}
                 </div>
@@ -138,8 +138,8 @@ const jsonLd = {
     </main>
 
     <!-- Botón fijo hacia el mapa principal, filtrado por esta ciudad -->
-    <div class="fixed bottom-0 inset-x-0 z-[1000] p-3 bg-gradient-to-t from-white via-white/95 to-transparent">
-        <a href={mapUrl} class="block max-w-md mx-auto bg-green-600 text-white text-center py-3.5 rounded-xl font-bold shadow-xl hover:bg-green-700 transition">
+    <div class="fixed bottom-0 inset-x-0 z-[1000] px-4 pt-6 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-gradient-to-t from-slate-50 via-slate-50/90 to-transparent pointer-events-none">
+        <a href={mapUrl} class="pointer-events-auto block max-w-md mx-auto bg-green-600 text-white text-center py-3.5 rounded-xl font-bold shadow-xl hover:bg-green-700 transition">
             Ver mapa completo en EvCarga →
         </a>
     </div>

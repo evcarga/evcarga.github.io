@@ -28,18 +28,15 @@ import '../styles/tailwind.css';
     <meta property="og:image" content="https://evcarga.github.io/favicon-512.png">
     <script is:inline src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
     <script is:inline defer src="/js/mapa.js?v=20261207"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" media="print" onload="this.media='all'">
     <style is:global>
-        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        body { background-color: #f8fafc; }
         .modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 50; justify-content: center; align-items: center; backdrop-filter: blur(4px); }
         .modal.active { display: flex; }
         .modal > * { min-width: 0; } /* evita que imágenes grandes desborden la ventana en celular */
         .field { width: 100%; border: 1px solid #e2e8f0; background: #f8fafc; padding: .5rem .75rem; border-radius: .5rem; font-size: 16px; outline: none; }
         .field:focus { box-shadow: 0 0 0 2px #22c55e55; border-color: #22c55e; }
         @media (min-width: 640px) { .field { font-size: .875rem; } }
-        .lbl { display: block; font-size: .68rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-bottom: .15rem; }
+        .lbl { display: block; font-size: .68rem; font-weight: 700; color: #5b6a7e; text-transform: uppercase; margin-bottom: .15rem; }
         .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 1rem; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
         .chip { white-space: nowrap; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -101,7 +98,7 @@ import '../styles/tailwind.css';
                 </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 mb-4">
-                <input id="m-q" oninput="renderMarket()" placeholder="Buscar: wallbox, llantas, instalación…" class="field sm:col-span-2">
+                <input id="m-q" oninput="renderMarket()" aria-label="Buscar en el marketplace" placeholder="Buscar: wallbox, llantas, instalación…" class="field sm:col-span-2">
                 <select id="m-cat" onchange="renderMarket()" class="field"><option value="">Todas las categorías</option></select>
                 <select id="m-type" onchange="renderMarket()" class="field">
                     <option value="">Todo</option><option value="producto">Productos</option><option value="servicio">Servicios</option><option value="empresa">Solo empresas</option>
@@ -117,8 +114,8 @@ import '../styles/tailwind.css';
             <h2 class="text-xl font-bold text-slate-800">🤖 Asistente EV</h2>
             <p class="text-xs text-slate-500 mb-3">Responde con las preguntas frecuentes de la comunidad y, si no están, con información general. Verifica siempre los datos importantes.</p>
             <form onsubmit="event.preventDefault(); ask()" class="flex gap-2">
-                <input id="q" maxlength="500" onfocus="newQuestion()" placeholder="Ej: ¿cargo al 100% o al 80%? ¿cuánto cuesta el medidor?" class="field">
-                <button id="btn-ask" class="bg-sky-500 text-white px-4 rounded-lg font-bold hover:bg-sky-600 shrink-0">Preguntar</button>
+                <input id="q" maxlength="500" onfocus="newQuestion()" aria-label="Pregunta para el asistente" placeholder="Ej: ¿cargo al 100% o al 80%? ¿cuánto cuesta el medidor?" class="field">
+                <button id="btn-ask" class="bg-sky-700 text-white px-4 rounded-lg font-bold hover:bg-sky-800 shrink-0">Preguntar</button>
             </form>
             <div id="q-chips" class="flex flex-wrap gap-1.5 mt-2"></div>
             <div id="q-out" class="hidden mt-3 bg-sky-50 border border-sky-200 rounded-xl p-4 text-sm leading-relaxed"></div>
@@ -147,7 +144,7 @@ import '../styles/tailwind.css';
             </div>
             <button onclick="calcSmart()" class="mt-3 w-full sm:w-auto bg-green-600 text-white px-6 py-2.5 rounded-lg font-bold hover:bg-green-700 shadow">Calcular</button>
             <div id="s-out" class="mt-3 bg-green-50 border border-green-200 rounded-xl p-4 text-sm"></div>
-            <p class="text-[11px] text-slate-400 mt-2">Capacidad y potencia de carga AC según fichas técnicas (pueden variar por versión y año; revisa tu manual). Incluye ~10% de pérdidas y la carga más lenta por encima del 90%.</p>
+            <p class="text-[11px] text-slate-500 mt-2">Capacidad y potencia de carga AC según fichas técnicas (pueden variar por versión y año; revisa tu manual). Incluye ~10% de pérdidas y la carga más lenta por encima del 90%.</p>
         </section>
 
         <!-- ============ PLANIFICADOR ============ -->
@@ -155,8 +152,8 @@ import '../styles/tailwind.css';
             <h2 class="text-xl font-bold text-slate-800">🗺️ Planificador de viajes</h2>
             <p class="text-xs text-slate-500 mb-3">Traza tu ruta y calcula con qué batería llegas considerando <b>las subidas y bajadas reales del camino</b> (en Ecuador pesan mucho: subir a la sierra consume más, bajar a la costa recupera energía). Ajusta la autonomía a tu carro.</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <div><label class="lbl">Origen</label><input id="p-from" list="ec-places" placeholder="Ej: Quito" class="field"></div>
-                <div><label class="lbl">Destino</label><input id="p-to" list="ec-places" placeholder="Ej: Manta" class="field"></div>
+                <div><label class="lbl">Origen</label><input id="p-from" list="ec-places" aria-label="Origen" placeholder="Ej: Quito" class="field"></div>
+                <div><label class="lbl">Destino</label><input id="p-to" list="ec-places" aria-label="Destino" placeholder="Ej: Manta" class="field"></div>
                 <div><label class="lbl">Vehículo</label><select id="p-model" onchange="presetModel()" class="field"></select></div>
                 <div><label class="lbl">Autonomía real en carretera plana (km)</label><input id="p-range" type="number" min="50" class="field"></div>
                 <div><label class="lbl">Batería al salir (%)</label><input id="p-batt" type="number" value="100" min="5" max="100" class="field"></div>
@@ -206,12 +203,12 @@ import '../styles/tailwind.css';
 
         <!-- ============ DIRECTORIO ============ -->
         <section id="directorio" class="card p-4 sm:p-6">
-            <div class="flex justify-between items-center gap-2 mb-3">
+            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-3">
                 <div>
                     <h2 class="text-xl font-bold text-slate-800">📇 Directorio de la comunidad</h2>
                     <p class="text-xs text-slate-500">Talleres, instaladores, llantas, seguros y redes de carga recomendados.</p>
                 </div>
-                <select id="d-cat" onchange="renderDir()" class="field max-w-[45%]"><option value="">Todas</option></select>
+                <select id="d-cat" onchange="renderDir()" aria-label="Filtrar directorio por categoría" class="field sm:max-w-[40%]"><option value="">Todas</option></select>
             </div>
             <div id="dir-list" class="grid sm:grid-cols-2 gap-2"></div>
         </section>
@@ -222,7 +219,7 @@ import '../styles/tailwind.css';
             <p class="text-xs text-slate-500 mb-3">Autonomía con batería llena según pruebas reales publicadas y la comunidad. <b>Subiendo / Bajando</b>: km que rindes en un viaje que sube o baja ~2.800 m (ej. Guayaquil → Quito o Quito → costa) a ~90 km/h. ¡Aporta tu medición!</p>
             <div class="hidden sm:block overflow-x-auto">
                 <table class="w-full text-sm">
-                    <thead class="text-left text-xs uppercase text-slate-400 border-b"><tr><th class="p-2">Modelo</th><th class="p-2">Oficial</th><th class="p-2">Ciudad</th><th class="p-2">Carretera</th><th class="p-2">⬆️ Subiendo</th><th class="p-2">⬇️ Bajando</th><th class="p-2">Notas / fuente</th></tr></thead>
+                    <thead class="text-left text-xs uppercase text-slate-500 border-b"><tr><th class="p-2">Modelo</th><th class="p-2">Oficial</th><th class="p-2">Ciudad</th><th class="p-2">Carretera</th><th class="p-2">⬆️ Subiendo</th><th class="p-2">⬇️ Bajando</th><th class="p-2">Notas / fuente</th></tr></thead>
                     <tbody id="db-table"></tbody>
                 </table>
             </div>
@@ -264,8 +261,8 @@ import '../styles/tailwind.css';
     </main>
 
     <!-- Botones flotantes: volver al mapa y soporte -->
-    <a href="/" class="fixed bottom-5 left-5 z-[45] bg-slate-900 text-white py-2.5 px-4 rounded-full shadow-xl border-2 border-white text-xs font-bold hover:bg-black transition">🗺️ Volver al mapa</a>
-    <a href="https://wa.me/593980407829?text=Hola,%20quiero%20hacer%20una%20pregunta" target="_blank" rel="noopener" class="fixed bottom-5 right-5 z-[45] bg-green-500 hover:bg-green-600 text-white py-2.5 px-4 rounded-full shadow-xl border-2 border-white text-xs font-bold uppercase tracking-wide transition">💬 Soporte</a>
+    <a href="/" class="fixed bottom-4 left-4 sm:bottom-5 sm:left-5 z-[45] bg-slate-900 text-white h-12 px-4 flex items-center rounded-full shadow-xl border-2 border-white text-sm font-bold hover:bg-black transition">🗺️ Volver al mapa</a>
+    <a href="https://wa.me/593980407829?text=Hola,%20quiero%20hacer%20una%20pregunta" target="_blank" rel="noopener" aria-label="Soporte por WhatsApp" class="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-[45] bg-green-600 hover:bg-green-700 text-white h-12 px-4 flex items-center rounded-full shadow-xl border-2 border-white text-sm font-bold transition">💬 Soporte</a>
 
     <datalist id="ec-places">
         {PLACES.map((p) => <option value={p.name}>{p.province}</option>)}
@@ -457,7 +454,7 @@ import '../styles/tailwind.css';
             nav.innerHTML = `<button onclick="logout()" class="bg-slate-100 px-3 py-2 rounded-lg font-bold hover:bg-slate-200">Salir</button>`;
             $('btn-my-listings').classList.remove('hidden');
         } else {
-            nav.innerHTML = `<button onclick="requireLogin('Ingresa para ver descripciones y contactos.')" class="text-slate-600 font-semibold px-1 sm:px-2">Ingresar</button>
+            nav.innerHTML = `<button onclick="requireLogin('Ingresa para ver descripciones y contactos.')" class="text-slate-600 font-semibold px-2 py-2">Ingresar</button>
                 <button onclick="openModal('modal-register')" class="bg-green-600 text-white px-3 py-2 rounded-lg font-bold hover:bg-green-700">Registro</button>`;
             $('btn-my-listings').classList.add('hidden');
         }
@@ -533,14 +530,14 @@ import '../styles/tailwind.css';
         $('m-list').innerHTML = list.map(l => `
             <button onclick="showListing(${l.id})" class="text-left bg-white border border-slate-200 rounded-xl overflow-hidden hover:shadow-lg hover:border-green-400 transition flex flex-col">
                 <div class="relative">
-                    <img src="${escapeHtml(l.images?.[0] || '/favicon-512.png')}" alt="${escapeHtml(l.title)}" loading="lazy" class="w-full aspect-[4/3] object-cover bg-slate-100">
+                    <img src="${escapeHtml(l.images?.[0] || '/favicon-512.png')}" alt="${escapeHtml(l.title)}" loading="lazy" decoding="async" class="w-full aspect-[4/3] object-cover bg-slate-100">
                     ${l.is_company ? '<span class="absolute top-2 left-2 bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">🏢 Empresa</span>' : ''}
                     <span class="absolute top-2 right-2 bg-white/90 text-slate-600 text-[10px] font-bold px-2 py-0.5 rounded-full">${l.kind === 'servicio' ? 'Servicio' : 'Producto'}</span>
                 </div>
                 <div class="p-2.5 flex-grow flex flex-col">
                     <p class="font-semibold text-slate-800 text-sm leading-snug line-clamp-2">${escapeHtml(l.title)}</p>
                     <p class="text-green-700 font-extrabold mt-auto pt-1">${l.price != null ? money(l.price) : 'A convenir'}</p>
-                    <p class="text-[11px] text-slate-400 truncate">${escapeHtml(l.city || '')}${l.is_company && l.company_name ? ' · ' + escapeHtml(l.company_name) : ''}</p>
+                    <p class="text-[11px] leading-4 h-4 text-slate-500 truncate">${escapeHtml(l.city || '')}${l.is_company && l.company_name ? ' · ' + escapeHtml(l.company_name) : ''}</p>
                 </div>
             </button>`).join('') || (listings.length
             ? '<p class="col-span-full text-sm text-slate-400 text-center py-8">No hay publicaciones con ese filtro.</p>'
@@ -580,7 +577,7 @@ import '../styles/tailwind.css';
                 ${phone ? `<div class="grid grid-cols-2 gap-2 pt-1">
                     <a href="https://wa.me/${waNumber(phone)}?text=${msg}" target="_blank" rel="noopener" class="bg-green-600 text-white text-center py-2.5 rounded-lg font-bold text-sm">💬 WhatsApp</a>
                     <a href="tel:${escapeHtml(phone)}" class="bg-slate-900 text-white text-center py-2.5 rounded-lg font-bold text-sm">📞 ${escapeHtml(phone)}</a></div>`
-                  : `<p class="text-xs text-slate-400 italic">El vendedor prefirió no compartir su número. Escríbenos por Soporte y te ponemos en contacto.</p>`}`;
+                  : `<p class="text-xs text-slate-500 italic">El vendedor prefirió no compartir su número. Escríbenos por Soporte y te ponemos en contacto.</p>`}`;
         }
         history.replaceState(null, '', `?p=${l.id}#market`);
         openModal('modal-listing');
@@ -1157,7 +1154,7 @@ import '../styles/tailwind.css';
                 <p class="text-xs text-slate-500">${escapeHtml(d.d)}</p>
                 ${!d.t ? '<p class="text-[11px] text-slate-400 mt-1">Sin número directo.</p>'
                     : currentUser ? `<a href="https://wa.me/${d.t}?text=${encodeURIComponent('Hola, vengo de la comunidad EvCarga. Quisiera información.')}" target="_blank" rel="noopener" class="inline-block mt-1 text-xs font-bold text-green-700">💬 WhatsApp +${d.t}</a>`
-                    : `<button onclick="requireLogin('Ingresa para ver los contactos del directorio.')" class="mt-1 text-xs font-bold text-slate-500 hover:text-green-700">🔒 Ingresa para ver el contacto</button>`}
+                    : `<button onclick="requireLogin('Ingresa para ver los contactos del directorio.')" class="mt-1 py-1.5 text-xs font-bold text-slate-600 hover:text-green-700">🔒 Ingresa para ver el contacto</button>`}
             </div>`).join('');
     }
 
@@ -1200,7 +1197,7 @@ import '../styles/tailwind.css';
         const posts = data || [];
         const del = (p) => currentUser && (p.user_id === currentUser.id || currentProfile?.role === 'admin') ? `<button onclick="deletePost(${p.id})" class="text-[10px] text-red-500 ml-2">Eliminar</button>` : '';
         const autos = posts.filter(p => p.kind === 'autonomia');
-        $('db-user').innerHTML = autos.length ? `<div class="overflow-x-auto"><table class="w-full text-sm"><thead class="text-left text-xs uppercase text-slate-400 border-b"><tr><th class="p-2">Modelo</th><th class="p-2">Zona</th><th class="p-2">Km reales</th><th class="p-2">Nota</th></tr></thead><tbody>${autos.map(p => `<tr class="border-b border-slate-50"><td class="p-2">${escapeHtml(p.data.m)}</td><td class="p-2">${escapeHtml(p.data.z)}</td><td class="p-2">${escapeHtml(p.data.km)}</td><td class="p-2 text-xs">${escapeHtml(p.data.n || '')}${del(p)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="text-sm text-slate-400">Aún no hay aportes. ¡Sé el primero!</p>';
+        $('db-user').innerHTML = autos.length ? `<div class="overflow-x-auto"><table class="w-full text-sm"><thead class="text-left text-xs uppercase text-slate-500 border-b"><tr><th class="p-2">Modelo</th><th class="p-2">Zona</th><th class="p-2">Km reales</th><th class="p-2">Nota</th></tr></thead><tbody>${autos.map(p => `<tr class="border-b border-slate-50"><td class="p-2">${escapeHtml(p.data.m)}</td><td class="p-2">${escapeHtml(p.data.z)}</td><td class="p-2">${escapeHtml(p.data.km)}</td><td class="p-2 text-xs">${escapeHtml(p.data.n || '')}${del(p)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="text-sm text-slate-500">Aún no hay aportes. ¡Sé el primero!</p>';
         const trips = posts.filter(p => p.kind === 'viaje').map(p => ({ ...p.data, _p: p })).concat(SEED_TRIPS);
         $('trip-list').innerHTML = trips.map(t => `<div class="border border-slate-200 rounded-xl p-3 text-sm">
             <p class="font-semibold text-slate-800">${escapeHtml(t.ruta)} ${t._p ? del(t._p) : ''}</p>

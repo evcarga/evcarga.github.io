@@ -15,11 +15,8 @@ import '../styles/tailwind.css';
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
     <title>EvCar - Administración</title>
     <script is:inline src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" media="print" onload="this.media='all'">
     <style is:global>
-        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        body { background-color: #f8fafc; }
         .modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 50; justify-content: center; align-items: center; backdrop-filter: blur(4px); }
         .modal.active { display: flex; }
         .tab-btn.active { background: #16a34a; color: #fff; }
@@ -28,9 +25,9 @@ import '../styles/tailwind.css';
     </style>
 </head>
 <body class="text-slate-700">
-    <nav class="bg-white shadow-sm p-4 sticky top-0 z-40 border-b border-slate-100">
+    <nav class="bg-white shadow-sm px-4 py-3 sticky top-0 z-40 border-b border-slate-100">
         <div class="container mx-auto flex justify-between items-center gap-3">
-            <a href="index.html" class="text-2xl font-bold text-slate-800">EvCar <span class="text-sm font-medium text-green-600">Admin</span></a>
+            <a href="/" class="flex items-center gap-2.5"><img src="/favicon-96.png?v=2" alt="" width="34" height="34" class="rounded-lg"><span class="text-2xl font-bold text-slate-800 tracking-tight">EvCar <span class="text-sm font-semibold text-green-700">Admin</span></span></a>
             <div class="flex items-center gap-3 text-sm">
                 <span id="admin-name" class="text-slate-500 hidden sm:inline"></span>
                 <button id="btn-logout" onclick="logout()" class="hidden bg-slate-100 px-4 py-2 rounded-lg font-bold hover:bg-slate-200">Salir</button>
@@ -43,8 +40,8 @@ import '../styles/tailwind.css';
         <h1 class="text-2xl font-bold mb-2 text-slate-800">Panel de administración</h1>
         <p id="login-msg" class="text-sm text-slate-500 mb-6">Ingresa con una cuenta de administrador.</p>
         <form id="form-login" class="space-y-4">
-            <input type="email" id="login-email" placeholder="Correo electrónico" class="field" required>
-            <input type="password" id="login-pin" placeholder="PIN o contraseña" autocomplete="current-password" class="field" required>
+            <input type="email" id="login-email" placeholder="Correo electrónico" aria-label="Correo electrónico" autocomplete="email" class="field" required>
+            <input type="password" id="login-pin" placeholder="PIN o contraseña" aria-label="PIN o contraseña" autocomplete="current-password" class="field" required>
             <button type="submit" class="w-full bg-slate-900 text-white py-3 rounded-lg font-bold hover:bg-black">Iniciar sesión</button>
         </form>
         <button onclick="loginWithGoogle()" class="mt-3 w-full bg-white border border-slate-300 py-3 rounded-lg font-bold hover:bg-slate-50">Continuar con Google</button>

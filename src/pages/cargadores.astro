@@ -32,18 +32,18 @@ const jsonLd = {
     <main class="container mx-auto max-w-4xl px-4 mt-8 space-y-6">
         {provs.map(([prov, list]) => (
             <section>
-                <h2 class="text-lg font-bold text-slate-800 mb-2">{prov}</h2>
+                <h2 class="text-base sm:text-lg font-bold text-slate-800 mb-2.5">{prov}</h2>
                 <div class="flex flex-wrap gap-2">
                     {list.map((c) => (
-                        <a href={`/cargadores/${c.slug}.html`} class="bg-white border border-slate-200 rounded-full px-4 py-2 text-sm hover:border-green-500 hover:text-green-700">
-                            Cargadores en {c.name} <span class="text-slate-400">({c.chargers.length})</span>
+                        <a href={`/cargadores/${c.slug}.html`} title={`Cargadores para carros eléctricos en ${c.name}`} class="bg-white border border-slate-200 rounded-full px-3.5 py-2 text-sm hover:border-green-500 hover:text-green-700 transition">
+                            <span class="hidden sm:inline">Cargadores en </span>{c.name} <span class="text-slate-500">({c.chargers.length})</span>
                         </a>
                     ))}
                 </div>
             </section>
         ))}
     </main>
-    <div class="fixed bottom-0 inset-x-0 z-[1000] p-3 bg-gradient-to-t from-white via-white/95 to-transparent">
-        <a href="/" class="block max-w-md mx-auto bg-green-600 text-white text-center py-3.5 rounded-xl font-bold shadow-xl hover:bg-green-700 transition">Ver mapa completo en EvCarga →</a>
+    <div class="fixed bottom-0 inset-x-0 z-[1000] px-4 pt-6 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-gradient-to-t from-slate-50 via-slate-50/90 to-transparent pointer-events-none">
+        <a href="/" class="pointer-events-auto block max-w-md mx-auto bg-green-600 text-white text-center py-3.5 rounded-xl font-bold shadow-xl hover:bg-green-700 transition">Ver mapa completo en EvCarga →</a>
     </div>
 </Seo>
