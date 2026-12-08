@@ -52,7 +52,7 @@ const open = `/entorno.html?p=${l.id}`;
     </nav>
     <main class="max-w-xl mx-auto px-4 mt-4">
         <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <a href={open}><img src={l.images?.[0] || '/favicon-512.png'} alt={l.title} class="w-full aspect-[4/3] object-cover bg-slate-100"></a>
+            <a href={open}><img src={l.images?.[0] || '/favicon-512.png'} alt={l.title} width="1280" height="960" fetchpriority="high" decoding="async" class="w-full aspect-[4/3] object-cover bg-slate-100"></a>
             <div class="p-4 space-y-2">
                 {l.is_company && <span class="inline-block bg-blue-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-full">🏢 {l.company_name || 'Empresa'}</span>}
                 <div class="flex justify-between gap-3 items-start">

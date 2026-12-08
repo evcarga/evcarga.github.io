@@ -4,7 +4,8 @@
  * Las librerías de mapas se descargan solo cuando se abre un mapa, así la página carga rápido.
  *
  *   const m = await EvMapa.crear('id-del-div', { centro: [lat, lng], zoom: 13, ... })
- *   m.marcador([lat, lng], { color: 'disponible'|'rapido'|'ocupado'|'caido'|'#hex', tipo: 'pin'|'punto'|'usuario', popup: html | () => html })
+ *   m.marcador([lat, lng], { color: 'disponible'|'rapido'|'ocupado'|'caido'|'#hex', tipo: 'pin'|'punto'|'usuario', popup: html | () => html,
+ *              popupPropio: true (la ventana trae su propio diseño y un botón [data-ev-cerrar]) })
  *   m.linea([[lat, lng], ...], { color })   m.vista([lat, lng], zoom, animado)   m.encuadrar(puntos, { maxZoom })
  *   opciones de crear: controles, interactivo, gestos ('greedy'|'cooperative'), ubicarme, alUbicar(p), alClic(p), margenPopup (px tapados arriba)
  *   m.miUbicacion([lat, lng], abrirPopup)   m.cerrarPopup()   m.ajustar()   m.centro()   m.zoom()   m.motor ('google'|'osm')
@@ -116,7 +117,7 @@
       gestureHandling: op.interactivo === false ? 'none' : (op.gestos || 'greedy'),
       keyboardShortcuts: op.interactivo !== false,
     });
-    const info = new g.InfoWindow({ maxWidth: 270 });
+    const info = new g.InfoWindow({ maxWidth: 300 });
     // Si hay algo encima del mapa (p. ej. el buscador), se baja la ventana para que no quede tapada
     const bajarPopup = () => {
       if (!op.margenPopup) return;
@@ -128,6 +129,7 @@
       }, 350);
     };
     if (op.alClic) map.addListener('click', (e) => op.alClic({ lat: e.latLng.lat(), lng: e.latLng.lng() }));
+    map.addListener('click', () => info.close()); // tocar fuera del pin cierra la ventana
     if (op.ubicarme) map.controls[g.ControlPosition.RIGHT_BOTTOM].push(botonUbicarme(() => m.ubicarme()));
     return {
       vista(p, z, animado) {
@@ -145,8 +147,12 @@
         const mk = new g.Marker({ position: ll(it.datos), map, icon: iconoGoogle(o.tipo || 'pin', o.color), title: o.titulo || '', zIndex: o.z || 0, optimized: true });
         const abrir = () => {
           if (!o.popup) return;
-          info.setContent(typeof o.popup === 'function' ? o.popup() : o.popup);
-          info.open({ anchor: mk, map });
+          const el = document.createElement('div');
+          el.innerHTML = typeof o.popup === 'function' ? o.popup() : o.popup;
+          el.querySelectorAll('[data-ev-cerrar]').forEach((b) => b.addEventListener('click', () => info.close()));
+          if (info.setHeaderDisabled) info.setHeaderDisabled(!!o.popupPropio);
+          info.setContent(el);
+          info.open({ anchor: mk, map, shouldFocus: false }); // sin el borde negro de foco al abrir
           g.event.addListenerOnce(info, 'domready', bajarPopup);
         };
         if (o.popup) mk.addListener('click', abrir);
@@ -192,7 +198,13 @@
       marcador(it) {
         const o = it.o;
         const mk = L.marker(it.datos, { icon: iconoOsm(o.tipo || 'pin', o.color), title: o.titulo || '', zIndexOffset: o.z || 0, keyboard: false }).addTo(map);
-        if (o.popup) mk.bindPopup(typeof o.popup === 'function' ? () => o.popup() : o.popup, { autoPanPaddingTopLeft: [10, (op.margenPopup || 0) + 10], autoPanPaddingBottomRight: [10, 20] });
+        if (o.popup) {
+          mk.bindPopup(typeof o.popup === 'function' ? () => o.popup() : o.popup, {
+            autoPanPaddingTopLeft: [10, (op.margenPopup || 0) + 10], autoPanPaddingBottomRight: [10, 20],
+            closeButton: !o.popupPropio, className: o.popupPropio ? 'ev-popup' : '', maxWidth: 300,
+          });
+          if (o.popupPropio) mk.on('popupopen', (e) => e.popup.getElement()?.querySelectorAll('[data-ev-cerrar]').forEach((b) => { b.onclick = () => mk.closePopup(); }));
+        }
         return { quitar() { mk.remove(); }, abrir() { mk.openPopup(); }, mover(p) { mk.setLatLng(p); } };
       },
       linea(it) {

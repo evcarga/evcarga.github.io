@@ -645,7 +645,7 @@ import '../styles/tailwind.css';
         const style = { pendiente: 'bg-yellow-100 text-yellow-800', aprobado: 'bg-green-100 text-green-800', rechazado: 'bg-red-100 text-red-700' };
         document.getElementById('market-admin-list').innerHTML = marketItems.filter(l => !f || l.status === f).map(l => `
             <div class="border border-slate-200 rounded-xl overflow-hidden flex">
-                <img src="${escapeHtml(l.images?.[0] || '/favicon-96.png')}" class="w-28 object-cover bg-slate-100" alt="">
+                ${thumbImg(l.images?.[0] || '/favicon-96.png', 'class="w-28 object-cover bg-slate-100" alt="" loading="lazy"')}
                 <div class="p-3 flex-grow min-w-0 space-y-1">
                     <div class="flex justify-between gap-2">
                         <p class="font-bold text-slate-800 text-sm leading-tight">${escapeHtml(l.title)}</p>
@@ -686,10 +686,17 @@ import '../styles/tailwind.css';
         if (note === null) return;
         setListing(id, 'rechazado', note.trim().slice(0, 300) || null);
     }
+    // Miniaturas del marketplace: cada foto <nombre>.webp tiene <nombre>_t.webp (480×360, ~20 KB).
+    // Si una miniatura no existe, la imagen vuelve sola a la foto completa (data-full + onerror).
+    const MARKET_PUB = '/storage/v1/object/public/market/';
+    const thumbOf = (u) => (u && u.includes(MARKET_PUB) && /\.webp$/.test(u) && !/_t\.webp$/.test(u)) ? u.replace(/\.webp$/, '_t.webp') : u;
+    const thumbImg = (u, attrs) => `<img src="${escapeHtml(thumbOf(u))}" data-full="${escapeHtml(u)}" onerror="this.onerror=null;this.src=this.dataset.full" ${attrs}>`;
+    const marketPaths = (urls) => (urls || []).map(u => u.split(MARKET_PUB)[1]).filter(Boolean).flatMap(p => /_t\.webp$/.test(p) ? [p] : [p, p.replace(/\.webp$/, '_t.webp')]);
+
     async function deleteListing(id) {
         const l = marketItems.find(x => x.id === id);
         if (!confirm(`¿Eliminar "${l?.title}"? También se borrarán sus imágenes.`)) return;
-        const paths = (l?.images || []).map(u => u.split('/storage/v1/object/public/market/')[1]).filter(Boolean);
+        const paths = marketPaths(l?.images);
         if (paths.length) await _supabase.storage.from('market').remove(paths);
         const { error } = await _supabase.from('market_listings').delete().eq('id', id);
         if (error) alert(error.message); else if (l?.status === 'aprobado') rebuildSite();

@@ -27,7 +27,7 @@ import '../styles/tailwind.css';
     <meta property="og:description" content="Marketplace EV, planificador de rutas con cargadores, calculadora de costos y asistente con IA.">
     <meta property="og:image" content="https://evcarga.github.io/favicon-512.png">
     <script is:inline src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
-    <script is:inline defer src="/js/mapa.js?v=20261207"></script>
+    <script is:inline defer src="/js/mapa.js?v=20261208"></script>
     <style is:global>
         body { background-color: #f8fafc; }
         .modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 50; justify-content: center; align-items: center; backdrop-filter: blur(4px); }
@@ -521,6 +521,13 @@ import '../styles/tailwind.css';
         renderMarket();
     }
 
+    // Miniaturas del marketplace: cada foto <nombre>.webp tiene <nombre>_t.webp (480×360, ~20 KB).
+    // Si una miniatura no existe, la imagen vuelve sola a la foto completa (data-full + onerror).
+    const MARKET_PUB = '/storage/v1/object/public/market/';
+    const thumbOf = (u) => (u && u.includes(MARKET_PUB) && /\.webp$/.test(u) && !/_t\.webp$/.test(u)) ? u.replace(/\.webp$/, '_t.webp') : u;
+    const thumbImg = (u, attrs) => `<img src="${escapeHtml(thumbOf(u))}" data-full="${escapeHtml(u)}" onerror="this.onerror=null;this.src=this.dataset.full" ${attrs}>`;
+    const marketPaths = (urls) => (urls || []).map(u => u.split(MARKET_PUB)[1]).filter(Boolean).flatMap(p => /_t\.webp$/.test(p) ? [p] : [p, p.replace(/\.webp$/, '_t.webp')]);
+
     function renderMarket() {
         const q = normalize($('m-q').value), cat = $('m-cat').value, type = $('m-type').value;
         const list = listings.filter(l =>
@@ -530,7 +537,7 @@ import '../styles/tailwind.css';
         $('m-list').innerHTML = list.map(l => `
             <button onclick="showListing(${l.id})" class="text-left bg-white border border-slate-200 rounded-xl overflow-hidden hover:shadow-lg hover:border-green-400 transition flex flex-col">
                 <div class="relative">
-                    <img src="${escapeHtml(l.images?.[0] || '/favicon-512.png')}" alt="${escapeHtml(l.title)}" loading="lazy" decoding="async" class="w-full aspect-[4/3] object-cover bg-slate-100">
+                    ${thumbImg(l.images?.[0] || '/favicon-512.png', `alt="${escapeHtml(l.title)}" loading="lazy" decoding="async" width="480" height="360" class="w-full aspect-[4/3] object-cover bg-slate-100"`)}
                     ${l.is_company ? '<span class="absolute top-2 left-2 bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">🏢 Empresa</span>' : ''}
                     <span class="absolute top-2 right-2 bg-white/90 text-slate-600 text-[10px] font-bold px-2 py-0.5 rounded-full">${l.kind === 'servicio' ? 'Servicio' : 'Producto'}</span>
                 </div>
@@ -555,7 +562,7 @@ import '../styles/tailwind.css';
         const imgs = l.images?.length ? l.images : ['/favicon-512.png'];
         viewerImgs = imgs; viewerIdx = 0;
         $('l-img').src = imgs[0]; $('l-img').alt = l.title;
-        $('l-thumbs').innerHTML = imgs.length > 1 ? imgs.map((u, i) => `<img src="${escapeHtml(u)}" onclick="viewerIdx=${i}; $('l-img').src=this.src" class="w-14 h-14 object-cover rounded-lg border border-slate-200 cursor-pointer" loading="lazy" alt="">`).join('') : '';
+        $('l-thumbs').innerHTML = imgs.length > 1 ? imgs.map((u, i) => thumbImg(u, `onclick="viewerIdx=${i}; $('l-img').src=viewerImgs[${i}]" class="w-14 h-14 object-cover rounded-lg border border-slate-200 cursor-pointer" loading="lazy" alt=""`)).join('') : '';
         $('l-company').classList.toggle('hidden', !l.is_company);
         $('l-company').innerText = l.is_company ? '🏢 ' + (l.company_name || 'Empresa') : '';
         $('l-title').innerText = l.title;
@@ -712,10 +719,10 @@ import '../styles/tailwind.css';
     }
 
     // ----- Publicar -----
-    let pendingFiles = [], keptImages = [];
+    let pendingFiles = [], keptImages = [], editImages = [];
     function startPublish(l) {
         if (!currentUser) return requireLogin('Ingresa o regístrate para publicar en el marketplace.');
-        $('form-publish').reset(); pendingFiles = []; keptImages = l?.images ? [...l.images] : [];
+        $('form-publish').reset(); pendingFiles = []; keptImages = l?.images ? [...l.images] : []; editImages = [...keptImages];
         $('pub-id').value = l?.id || '';
         $('pub-title').innerText = l ? 'Editar publicación' : 'Publicar en el marketplace';
         if (l) {
@@ -745,7 +752,7 @@ import '../styles/tailwind.css';
     });
 
     function renderPreviews() {
-        const kept = keptImages.map((u, i) => `<div class="relative"><img src="${escapeHtml(u)}" class="w-16 h-16 object-cover rounded-lg border"><button type="button" onclick="keptImages.splice(${i},1);renderPreviews()" class="absolute -top-1.5 -right-1.5 bg-red-500 text-white w-5 h-5 rounded-full text-[10px]">✕</button></div>`);
+        const kept = keptImages.map((u, i) => `<div class="relative">${thumbImg(u, 'class="w-16 h-16 object-cover rounded-lg border" alt=""')}<button type="button" onclick="keptImages.splice(${i},1);renderPreviews()" class="absolute -top-1.5 -right-1.5 bg-red-500 text-white w-5 h-5 rounded-full text-[10px]">✕</button></div>`);
         const fresh = pendingFiles.map((f, i) => `<div class="relative"><img src="${URL.createObjectURL(f)}" class="w-16 h-16 object-cover rounded-lg border"><button type="button" onclick="pendingFiles.splice(${i},1);renderPreviews()" class="absolute -top-1.5 -right-1.5 bg-red-500 text-white w-5 h-5 rounded-full text-[10px]">✕</button></div>`);
         $('pub-previews').innerHTML = kept.concat(fresh).join('');
     }
@@ -764,6 +771,25 @@ import '../styles/tailwind.css';
             };
             img.onerror = () => reject(new Error('Imagen no válida'));
             img.src = URL.createObjectURL(file);
+        });
+    }
+
+    // Miniatura 480×360 recortada al centro (lo que muestran las tarjetas, ~20 KB)
+    function toThumb(blob, W = 480, H = 360, quality = 0.72) {
+        return new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => {
+                const s = Math.min(1, Math.max(W / img.width, H / img.height));
+                const cw = Math.min(W, Math.round(img.width * s)), ch = Math.min(H, Math.round(img.height * s));
+                const sw = cw / s, sh = ch / s; // parte de la foto que entra en la miniatura
+                const canvas = document.createElement('canvas');
+                canvas.width = cw; canvas.height = ch;
+                canvas.getContext('2d').drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, 0, 0, cw, ch);
+                canvas.toBlob(b => b ? resolve(b) : reject(new Error('No se pudo crear la miniatura')), 'image/webp', quality);
+                URL.revokeObjectURL(img.src);
+            };
+            img.onerror = () => reject(new Error('Imagen no válida'));
+            img.src = URL.createObjectURL(blob);
         });
     }
 
@@ -786,9 +812,15 @@ import '../styles/tailwind.css';
             for (const f of pendingFiles) {
                 const blob = await toWebp(f);
                 if (blob.size > 1024 * 1024) throw new Error('Una imagen sigue pesando más de 1 MB. Usa una foto más pequeña.');
-                const path = `${currentUser.id}/${crypto.randomUUID()}.webp`;
+                const name = `${currentUser.id}/${crypto.randomUUID()}`;
+                const path = `${name}.webp`;
                 const { error } = await _supabase.storage.from('market').upload(path, blob, { contentType: 'image/webp', cacheControl: '31536000' });
                 if (error) throw error;
+                // Miniatura para tarjetas y listas; si falla, se muestra la foto completa
+                try {
+                    const t = await toThumb(blob);
+                    await _supabase.storage.from('market').upload(`${name}_t.webp`, t, { contentType: 'image/webp', cacheControl: '31536000' });
+                } catch (err) { console.warn('Miniatura no creada', err); }
                 urls.push(_supabase.storage.from('market').getPublicUrl(path).data.publicUrl);
             }
             btn.innerText = 'Guardando…';
@@ -805,6 +837,8 @@ import '../styles/tailwind.css';
                 ? await _supabase.from('market_listings').update(payload).eq('id', id)
                 : await _supabase.from('market_listings').insert([payload]);
             if (error) throw error;
+            const quitadas = id ? editImages.filter(u => !urls.includes(u)) : [];
+            if (quitadas.length) _supabase.storage.from('market').remove(marketPaths(quitadas));
             closeModal('modal-publish');
             alert('¡Listo! Tu publicación quedó en revisión. Aparecerá cuando el administrador la apruebe.');
             loadMarket();
@@ -822,7 +856,7 @@ import '../styles/tailwind.css';
         const badge = { pendiente: 'bg-yellow-100 text-yellow-800', aprobado: 'bg-green-100 text-green-800', rechazado: 'bg-red-100 text-red-700' };
         $('mine-list').innerHTML = window._mine.map(l => `
             <div class="flex gap-3 items-center border border-slate-200 rounded-xl p-2">
-                <img src="${escapeHtml(l.images?.[0] || '/favicon-96.png')}" class="w-14 h-14 object-cover rounded-lg" alt="">
+                ${thumbImg(l.images?.[0] || '/favicon-96.png', 'class="w-14 h-14 object-cover rounded-lg" alt=""')}
                 <div class="flex-grow min-w-0">
                     <p class="font-semibold text-sm truncate">${escapeHtml(l.title)}</p>
                     <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${badge[l.status]}">${l.status.toUpperCase()}</span>
@@ -838,8 +872,10 @@ import '../styles/tailwind.css';
 
     async function deleteListing(id) {
         if (!confirm('¿Eliminar esta publicación?')) return;
+        const fotos = (window._mine || []).find(x => x.id === id)?.images;
         const { error } = await _supabase.from('market_listings').delete().eq('id', id);
         if (error) return alert(error.message);
+        if (fotos?.length) _supabase.storage.from('market').remove(marketPaths(fotos));
         openMyListings(); loadMarket();
     }
 

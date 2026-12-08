@@ -101,7 +101,7 @@ import '../styles/tailwind.css';
         })();
     </script>
     <script is:inline defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
-    <script is:inline defer src="/js/mapa.js?v=20261207"></script>
+    <script is:inline defer src="/js/mapa.js?v=20261208"></script>
     
     <style is:global>
         body { background-color: #f8fafc; }
@@ -131,6 +131,12 @@ import '../styles/tailwind.css';
         /* Ventana de información de Google Maps: mismo estilo que en OpenStreetMap */
         .gm-style .gm-style-iw-c { border-radius: 12px; }
         .gm-style .gm-style-iw-d { overflow: auto !important; }
+        /* Ventana del pin con diseño propio (.ev-pop): mismos márgenes en Google Maps y OpenStreetMap */
+        .gm-style .gm-style-iw-c:has(.ev-pop) { padding: 14px !important; border-radius: 16px; box-shadow: 0 12px 32px -8px rgba(15, 23, 42, .35); }
+        .gm-style .gm-style-iw-c:has(.ev-pop) .gm-style-iw-d { padding: 0 !important; }
+        .leaflet-popup.ev-popup .leaflet-popup-content-wrapper { border-radius: 16px; padding: 0; box-shadow: 0 12px 32px -8px rgba(15, 23, 42, .35); }
+        .leaflet-popup.ev-popup .leaflet-popup-content { margin: 14px; width: auto !important; }
+        body { overflow-x: clip; } /* nada puede ensanchar la página hacia los lados (los botones del mapa quedaban cortados) */
 
         .custom-scroll::-webkit-scrollbar { width: 6px; }
         .custom-scroll::-webkit-scrollbar-track { background: transparent; }
@@ -736,7 +742,7 @@ import '../styles/tailwind.css';
                 centro: userCoords ? [userCoords.lat, userCoords.lng] : [-1.8312, -78.1834],
                 zoom: userCoords ? 14 : 6,
                 ubicarme: true,
-                margenPopup: 110, // el buscador del mapa tapa la parte de arriba
+                margenPopup: 130, // el buscador del mapa tapa la parte de arriba
                 alUbicar: (p) => { userCoords = { lat: p[0], lng: p[1] }; mainMapCentered = true; },
             });
         } catch (e) {
@@ -816,46 +822,56 @@ import '../styles/tailwind.css';
             titulo: c.title || '',
             z: color === 'caido' ? -500 : color === 'rapido' ? 500 : 0,
             popup: () => chargerPopupHtml(c), // se arma al tocar el pin (más rápido con cientos de pines)
+            popupPropio: true, // trae su propio botón de cerrar
         });
     }
 
     function chargerPopupHtml(c) {
-        const fast = isFastCharger(c);
-        const isDown = c.status === 'NO DISPONIBLE';
-        const isOccupied = c.status === 'OCUPADO';
-        const statusColor = (isOccupied || isDown) ? 'text-red-600' : 'text-green-600';
-        const statusText = isDown ? '⛔ NO SIRVE POR EL MOMENTO' : isOccupied ? 'OCUPADO' : 'DISPONIBLE';
-
+        const isDown = c.status === 'NO DISPONIBLE', isOccupied = c.status === 'OCUPADO';
+        const [estado, estadoColor, punto] = isDown ? ['No sirve por ahora', 'text-slate-600', '#94a3b8']
+            : isOccupied ? ['Ocupado', 'text-red-700', '#dc2626'] : ['Disponible', 'text-green-700', '#16a34a'];
+        const lugar = [c.city, c.country === 'CO' ? 'Colombia 🇨🇴' : ''].filter(Boolean).join(', ');
+        // Etiquetas solo con los datos que existen
+        const chip = (icon, txt) => `<span class="inline-flex items-center gap-1 max-w-full bg-slate-50 border border-slate-200 text-slate-700 rounded-md px-2 py-1"><span aria-hidden="true">${icon}</span><span class="truncate">${escapeHtml(txt)}</span></span>`;
+        const kwh = parseFloat(c.price_kwh), parqueo = parseFloat(c.price_parking);
+        const chips = [
+            c.power ? chip('⚡', c.power) : '',
+            c.charger_type ? chip('🔌', c.charger_type) : '',
+            c.schedule ? chip('🕒', c.schedule) : '',
+            isNaN(kwh) ? '' : chip('💲', kwh === 0 ? 'Gratis' : `$${kwh.toFixed(2)}/kWh`),
+            isNaN(parqueo) || parqueo === 0 ? '' : chip('🅿️', `$${parqueo.toFixed(2)}/h`),
+        ].join('');
         const mapsUrl = mapsUrlFor(c);
-
         const phone = c.contact_phone || (c.profiles?.role !== 'admin' ? c.profiles?.phone : null);
         const waNumber = phone ? phone.replace(/\D/g, '').replace(/^0/, '593') : '';
-        const contactHTML = !currentUser
-            ? `<button onclick="closeModal('modal-main-map');openModal('modal-register')" class="mt-1.5 w-full bg-slate-800 hover:bg-slate-900 !text-white font-semibold text-[11px] py-1.5 rounded-lg">🔒 Regístrate para ver el contacto</button>
-               <button onclick="closeModal('modal-main-map');openModal('modal-login')" class="mt-1 w-full text-[10px] text-slate-500 hover:underline">¿Ya tienes cuenta? Ingresar</button>`
-            : (phone
-                ? `<p class="mt-1.5 text-[11px] text-slate-500">Contacto: <b class="text-slate-800">${escapeHtml(phone)}</b></p>
-                   <div class="mt-1 grid grid-cols-2 gap-1">
-                       <a href="tel:${escapeHtml(phone)}" class="bg-green-600 hover:bg-green-700 !text-white font-semibold text-[11px] py-1.5 rounded-lg">📞 Llamar</a>
-                       <a href="https://wa.me/${escapeHtml(waNumber)}?text=${encodeURIComponent('Hola, te escribo por tu cargador en EvCarga: ' + (c.title || ''))}" target="_blank" rel="noopener" class="bg-emerald-500 hover:bg-emerald-600 !text-white font-semibold text-[11px] py-1.5 rounded-lg">💬 WhatsApp</a>
-                   </div>`
-                : `<p class="mt-1.5 text-[10px] text-slate-500 italic">Sin teléfono de contacto registrado.</p>`);
+        const contacto = !currentUser
+            ? `<p class="mt-2.5 text-xs text-slate-500">🔒 <button type="button" onclick="closeModal('modal-main-map');openModal('modal-register')" class="font-semibold text-green-700 hover:underline">Regístrate</button> o <button type="button" onclick="closeModal('modal-main-map');openModal('modal-login')" class="font-semibold text-green-700 hover:underline">ingresa</button> para ver el contacto.</p>`
+            : phone ? `<div class="mt-2 grid grid-cols-2 gap-2">
+                    <a href="tel:${escapeHtml(phone)}" class="flex items-center justify-center gap-1 bg-green-600 hover:bg-green-700 !text-white text-xs font-semibold py-2 rounded-lg">📞 Llamar</a>
+                    <a href="https://wa.me/${escapeHtml(waNumber)}?text=${encodeURIComponent('Hola, te escribo por tu cargador en EvCarga: ' + (c.title || ''))}" target="_blank" rel="noopener" class="flex items-center justify-center gap-1 bg-emerald-700 hover:bg-emerald-800 !text-white text-xs font-semibold py-2 rounded-lg">💬 WhatsApp</a>
+                </div>` : '';
 
         return `
-            <div class="text-center" style="width: 190px;">
-                <h3 class="font-bold text-slate-800 text-sm leading-tight">${escapeHtml(c.title)}</h3>
-                ${c.country === 'CO' ? `<p class="text-[10px] text-slate-500">🇨🇴 ${escapeHtml(c.city || '')}, Colombia</p>` : ''}
-                <p class="text-[10px] font-bold ${statusColor} uppercase tracking-wide mt-0.5">${statusText}${fast && !isDown ? ' · <span class="text-blue-600">⚡ Carga rápida</span>' : ''}</p>
-                <div class="text-left text-[11px] bg-slate-50 px-2 py-1.5 rounded-lg border border-slate-200 text-slate-600 mt-1.5 space-y-0.5">
-                    <p>⚡ ${escapeHtml(c.power)} · ${escapeHtml(c.charger_type)}</p>
-                    <p>💰 ${formatPrice(c.price_kwh, '/kWh')}${c.price_parking ? ` · 🅿️ ${formatPrice(c.price_parking, '/h')}` : ''}</p>
-                    ${c.schedule ? `<p>🕒 ${escapeHtml(c.schedule)}</p>` : ''}
+            <div class="ev-pop font-sans w-[248px] max-w-full text-left text-slate-700 leading-normal">
+                <div class="flex items-start gap-2">
+                    <div class="min-w-0 flex-1">
+                        <h3 class="font-bold text-slate-800 text-[15px] leading-snug">${escapeHtml(c.title)}</h3>
+                        <p class="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-slate-500">
+                            <span class="inline-flex items-center gap-1 font-semibold ${estadoColor}"><span class="w-2 h-2 rounded-full" style="background:${punto}"></span>${estado}</span>
+                            ${isFastCharger(c) && !isDown ? '<span class="font-semibold text-blue-700">· Carga rápida</span>' : ''}
+                            ${lugar ? `<span>· ${escapeHtml(lugar)}</span>` : ''}
+                        </p>
+                    </div>
+                    <button type="button" data-ev-cerrar aria-label="Cerrar" class="-mt-1.5 -mr-1.5 w-8 h-8 shrink-0 flex items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-800">✕</button>
                 </div>
-                <a href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener" class="mt-1.5 w-full block bg-blue-600 hover:bg-blue-700 !text-white font-semibold text-[11px] py-1.5 rounded-lg">📍 Ir con Google Maps</a>
-                ${contactHTML}
-                <button onclick="openReport(${c.id})" class="mt-1.5 w-full text-[10px] text-amber-700 hover:underline">⚠️ Reportar novedad</button>
-            </div>
-        `;
+                ${c.address ? `<p class="mt-1.5 text-xs text-slate-500 line-clamp-2">${escapeHtml(c.address)}</p>` : ''}
+                ${chips ? `<div class="mt-2.5 flex flex-wrap gap-1.5 text-xs">${chips}</div>` : ''}
+                ${mapsUrl ? `<a href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener" class="mt-3 flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 !text-white text-sm font-semibold py-2.5 rounded-lg">📍 Ir con Google Maps</a>` : ''}
+                ${contacto}
+                <div class="mt-2.5 pt-1.5 border-t border-slate-100 flex justify-end">
+                    <button type="button" onclick="openReport(${c.id})" class="text-xs font-semibold text-amber-700 hover:underline py-1">⚠️ Reportar novedad</button>
+                </div>
+            </div>`;
     }
 
     // ----- Selector de ubicación (Ofrecer / editar cargador) -----
