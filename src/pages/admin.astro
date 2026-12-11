@@ -63,6 +63,7 @@ import '../styles/tailwind.css';
             <button class="tab-btn px-4 py-2 rounded-lg font-bold bg-white border border-slate-200" data-tab="visits">📈 Visitas</button>
             <button class="tab-btn px-4 py-2 rounded-lg font-bold bg-white border border-slate-200" data-tab="reports">⚠️ Reportes <span id="badge-reports" class="hidden ml-1 bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full"></span></button>
             <button class="tab-btn px-4 py-2 rounded-lg font-bold bg-white border border-slate-200" data-tab="market">🛒 Marketplace <span id="badge-market" class="hidden ml-1 bg-yellow-500 text-white text-[10px] px-1.5 py-0.5 rounded-full"></span></button>
+            <button class="tab-btn px-4 py-2 rounded-lg font-bold bg-white border border-slate-200" data-tab="app">📱 App Android</button>
         </div>
 
         <!-- Cargadores -->
@@ -162,6 +163,26 @@ import '../styles/tailwind.css';
                 <select id="market-filter" onchange="renderMarketAdmin()" class="field w-40"><option value="pendiente">Pendientes</option><option value="aprobado">Aprobadas</option><option value="rechazado">Rechazadas</option><option value="">Todas</option></select>
             </div>
             <div id="market-admin-list" class="grid md:grid-cols-2 gap-3"></div>
+        </section>
+
+        <!-- App Android: notificaciones y versiones -->
+        <section id="tab-app" class="tab hidden bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+            <div class="grid md:grid-cols-2 gap-6">
+                <form id="app-aviso-form" class="space-y-3">
+                    <h2 class="font-bold text-slate-800">Enviar notificación</h2>
+                    <p class="text-xs text-slate-500">Llega a todos los teléfonos con la app instalada en unos 15 minutos (Android la revisa cada cierto tiempo, con internet).</p>
+                    <div><label for="aviso-titulo" class="lbl">Título</label><input id="aviso-titulo" required maxlength="80" class="field" placeholder="Nuevo cargador en Cuenca"></div>
+                    <div><label for="aviso-mensaje" class="lbl">Mensaje</label><textarea id="aviso-mensaje" required maxlength="400" rows="3" class="field" placeholder="Ya puedes cargar en..."></textarea></div>
+                    <div><label for="aviso-url" class="lbl">Enlace al tocarla (opcional)</label><input id="aviso-url" type="url" pattern="https://.*" class="field" placeholder="https://evcarga.github.io/cargadores/cuenca.html"></div>
+                    <button class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 rounded-lg">📣 Enviar a todos</button>
+                </form>
+                <div>
+                    <h2 class="font-bold text-slate-800 mb-1">Versión publicada</h2>
+                    <div id="app-version" class="text-sm text-slate-600 mb-4">–</div>
+                    <h2 class="font-bold text-slate-800 mb-2">Notificaciones enviadas</h2>
+                    <div id="app-avisos" class="space-y-2 max-h-96 overflow-auto"></div>
+                </div>
+            </div>
         </section>
     </main>
 
@@ -332,6 +353,7 @@ import '../styles/tailwind.css';
         if (btn.dataset.tab === 'visits') loadVisits();
         if (btn.dataset.tab === 'reports') loadReports();
         if (btn.dataset.tab === 'market') loadMarketAdmin();
+        if (btn.dataset.tab === 'app') loadApp();
     }));
 
     // ================= CARGADORES =================
@@ -631,6 +653,42 @@ import '../styles/tailwind.css';
 
     // ================= MARKETPLACE =================
     let marketItems = [];
+    // ===== App Android: notificaciones (tabla app_avisos) y versiones (app_versiones) =====
+    async function loadApp() {
+        const [{ data: v }, { data: av, error }] = await Promise.all([
+            _supabase.from('app_versiones').select('*').order('build', { ascending: false }).limit(1),
+            _supabase.from('app_avisos').select('*').order('id', { ascending: false }).limit(50),
+        ]);
+        if (error) return alert('Notificaciones: ' + error.message);
+        const ver = v?.[0];
+        document.getElementById('app-version').innerHTML = ver
+            ? `<b>${escapeHtml(ver.version)}</b> (build ${ver.build}) · ${new Date(ver.creado).toLocaleDateString('es-EC')}<br><a href="${escapeHtml(ver.url)}" class="text-green-700 underline">Descargar APK</a> — quien tenga una versión anterior recibe el aviso para actualizar.`
+            : 'Sin versiones publicadas.';
+        document.getElementById('app-avisos').innerHTML = (av || []).map(a => `
+            <div class="border rounded-lg p-3 ${a.activo ? 'border-slate-200' : 'border-slate-100 opacity-60'}">
+                <div class="flex justify-between gap-2"><b class="text-sm text-slate-800">${escapeHtml(a.titulo)}</b><span class="text-[11px] text-slate-500 shrink-0">${new Date(a.creado).toLocaleString('es-EC', { dateStyle: 'short', timeStyle: 'short' })}</span></div>
+                <p class="text-xs text-slate-600 mt-1">${escapeHtml(a.mensaje)}</p>
+                ${a.url ? `<p class="text-[11px] text-blue-700 truncate mt-1">${escapeHtml(a.url)}</p>` : ''}
+                ${a.activo ? `<button onclick="desactivarAviso(${a.id})" class="text-[11px] text-red-700 font-semibold mt-1 hover:underline">Retirar (no llegará a quien aún no la recibió)</button>` : '<p class="text-[11px] text-slate-500 mt-1">Retirada</p>'}
+            </div>`).join('') || '<p class="text-sm text-slate-500">Aún no has enviado notificaciones.</p>';
+    }
+    async function desactivarAviso(id) {
+        const { error } = await _supabase.from('app_avisos').update({ activo: false }).eq('id', id);
+        if (error) return alert(error.message);
+        loadApp();
+    }
+    document.getElementById('app-aviso-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const titulo = document.getElementById('aviso-titulo').value.trim();
+        const mensaje = document.getElementById('aviso-mensaje').value.trim();
+        const url = document.getElementById('aviso-url').value.trim() || null;
+        if (!confirm(`¿Enviar "${titulo}" a todos los que tienen la app?`)) return;
+        const { error } = await _supabase.from('app_avisos').insert({ titulo, mensaje, url });
+        if (error) return alert('No se pudo enviar: ' + error.message);
+        e.target.reset();
+        loadApp();
+    });
+
     async function loadMarketAdmin() {
         const { data, error } = await _supabase.from('market_listings').select('*').order('created_at', { ascending: false });
         if (error) return console.error(error);
