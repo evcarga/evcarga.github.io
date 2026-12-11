@@ -633,7 +633,7 @@ import '../styles/tailwind.css';
         <div class="bg-white rounded-2xl w-full max-w-sm shadow-2xl m-4 overflow-hidden" role="dialog" aria-labelledby="creditos-titulo">
             <div class="relative bg-gradient-to-br from-orange-500 via-orange-600 to-orange-700 px-6 pt-6 pb-5 text-white text-center">
                 <button onclick="cerrarCreditos(30)" class="absolute top-2 right-2 w-9 h-9 rounded-full text-white/80 hover:bg-white/10 hover:text-white" aria-label="Cerrar">✕</button>
-                <div class="w-16 h-16 mx-auto rounded-2xl bg-white/15 ring-4 ring-white/20 flex items-center justify-center">
+                <div class="w-16 h-16 mx-auto rounded-2xl ring-4 ring-white/30 shadow-lg flex items-center justify-center text-white" style="background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285AEB 90%)">
                     <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
                 </div>
                 <h2 id="creditos-titulo" class="mt-3 text-xl font-extrabold">Hecho por Somos Simbióticos</h2>
@@ -1854,14 +1854,14 @@ import '../styles/tailwind.css';
         ventanaDeVisita = true;
         openModal('modal-creditos');
     }
-    // Créditos a los 15 s, salvo en Android con navegador cuando toca la invitación a la app (sale a los 20 s);
+    // Créditos a los 12 s, salvo en Android con navegador cuando toca la invitación a la app (sale a los 20 s);
     // si esa invitación al final no se puede mostrar, salen los créditos en su lugar.
     function tocaInvitarApp() {
         let hasta = 0;
         try { hasta = +localStorage.getItem('ev-app-invitacion') || 0; } catch (e) {}
         return ES_ANDROID_WEB && Date.now() >= hasta;
     }
-    setTimeout(() => { if (!tocaInvitarApp()) mostrarCreditos(); }, 15000);
+    setTimeout(() => { if (!tocaInvitarApp()) mostrarCreditos(); }, 12000);
     setTimeout(async () => { if (tocaInvitarApp() && !(await invitarApp())) mostrarCreditos(); }, 20000);
 
     function closePromo() {
